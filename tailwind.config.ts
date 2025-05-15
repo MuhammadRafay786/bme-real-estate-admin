@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,6 +62,13 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				// BME Real Estate colors
+				bme: {
+					green: '#084c2e',
+					gold: '#d4a14b',
+					light: '#f5f5f5',
+					dark: '#333333'
 				}
 			},
 			borderRadius: {
