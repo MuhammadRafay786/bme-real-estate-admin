@@ -125,7 +125,7 @@ const Receipt = () => {
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <div>
               <h2 className="text-2xl font-bold">Receipt: {receiptNumber}</h2>
-              <p className="text-gray-500">Customer: {request.name}</p>
+              <p className="text-gray-500">Customer: {request?.name}</p>
             </div>
             <div className="flex gap-2">
               <Button 
