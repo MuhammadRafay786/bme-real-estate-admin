@@ -47,13 +47,8 @@ const Receipts = () => {
     if (selectedRequestId) {
       navigate(`/receipt/${selectedRequestId}`);
     } else {
-      // Create a new receipt without associated request
-      navigate(`/receipt`);
+      navigate("/receipt");
     }
-  };
-
-  const handleCreateNewReceipt = () => {
-    navigate(`/receipt`); // Go to receipt page without ID for new receipt
   };
 
   return (
@@ -93,7 +88,7 @@ const Receipts = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-gray-500 mt-1">Select a customer or create a new receipt without selecting</p>
+                <p className="text-xs text-gray-500 mt-1">Select a customer or create a new receipt</p>
               </div>
               
               {filteredRequests.length === 0 && searchTerm && (

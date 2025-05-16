@@ -58,6 +58,11 @@ const App = () => {
                   <Receipts />
                 </ProtectedRoute>
               } />
+              <Route path="/receipt" element={
+                <ProtectedRoute>
+                  <Receipt />
+                </ProtectedRoute>
+              } />
               <Route path="/receipt/:id" element={
                 <ProtectedRoute>
                   <Receipt />
