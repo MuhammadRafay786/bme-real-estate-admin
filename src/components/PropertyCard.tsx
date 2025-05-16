@@ -1,15 +1,27 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Property } from "@/models/types";
-import { Building } from "lucide-react";
+import { Building, Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface PropertyCardProps {
   property: Property;
   onToggleAvailability: (id: number) => void;
+  onDelete: (id: number) => void;
+  onEdit: (property: Property) => void;
 }
 
 const typeColors = {
@@ -20,11 +32,25 @@ const typeColors = {
 
 const PropertyCard: React.FC<PropertyCardProps> = ({ 
   property, 
-  onToggleAvailability 
+  onToggleAvailability,
+  onDelete,
+  onEdit
 }) => {
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
   const handleToggleAvailability = () => {
     onToggleAvailability(property.id);
     toast.success(`Property marked as ${property.isAvailable ? 'unavailable' : 'available'}`);
+  };
+
+  const handleDelete = () => {
+    setShowDeleteDialog(true);
+  };
+
+  const confirmDelete = () => {
+    onDelete(property.id);
+    setShowDeleteDialog(false);
+    toast.success("Property deleted successfully");
   };
 
   return (
@@ -39,10 +65,22 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
         
         <div className="mt-2">
-          <p className="text-xl font-semibold">${property.rate.toLocaleString()}</p>
+          <p className="text-xl font-semibold">₨{property.rate.toLocaleString()}</p>
           {property.location && <p className="text-sm text-muted-foreground mt-1">{property.location}</p>}
           {property.details && <p className="text-sm mt-2">{property.details}</p>}
         </div>
+
+        {property.ownerName && (
+          <div className="mt-2 text-sm">
+            <p><span className="font-medium">Owner:</span> {property.ownerName}</p>
+          </div>
+        )}
+
+        {property.ownerContact && (
+          <div className="mt-1 text-sm">
+            <p><span className="font-medium">Contact:</span> {property.ownerContact}</p>
+          </div>
+        )}
         
         <div className="mt-3">
           <Badge variant={property.isAvailable ? "outline" : "secondary"}>
@@ -51,15 +89,48 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
       </CardContent>
       
-      <CardFooter className="p-4 pt-0">
+      <CardFooter className="p-4 pt-0 flex flex-wrap gap-2">
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="flex items-center gap-1"
+          onClick={() => onEdit(property)}
+        >
+          <Edit className="h-4 w-4" /> Edit
+        </Button>
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="flex items-center gap-1 text-red-500 hover:text-red-700"
+          onClick={handleDelete}
+        >
+          <Trash2 className="h-4 w-4" /> Delete
+        </Button>
         <Button 
           onClick={handleToggleAvailability} 
           variant={property.isAvailable ? "outline" : "default"} 
-          className="w-full"
+          className="ml-auto"
+          size="sm"
         >
-          {property.isAvailable ? "Mark as Unavailable" : "Mark as Available"}
+          {property.isAvailable ? "Mark Unavailable" : "Mark Available"}
         </Button>
       </CardFooter>
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this property listing.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };

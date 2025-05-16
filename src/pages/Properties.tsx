@@ -40,6 +40,8 @@ const sampleProperties: Property[] = [
     location: "Hawkes Bay Town, Karachi West",
     isAvailable: true,
     createdAt: new Date("2024-04-20"),
+    ownerName: "Ahmed Khan",
+    ownerContact: "+92 300-1234567"
   },
   {
     id: 3,
@@ -50,6 +52,8 @@ const sampleProperties: Property[] = [
     location: "Allahbaksh Goth, Karachi",
     isAvailable: false,
     createdAt: new Date("2024-03-10"),
+    ownerName: "Fatima Bibi",
+    ownerContact: "+92 321-7654321"
   },
   {
     id: 4,
@@ -69,6 +73,8 @@ const Properties = () => {
   const [activeTypeFilter, setActiveTypeFilter] = useState<RequestType | "ALL">("ALL");
   const [availabilityFilter, setAvailabilityFilter] = useState<boolean | "ALL">("ALL");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   
   // New property form state
   const [newProperty, setNewProperty] = useState<Partial<Property>>({
@@ -76,6 +82,8 @@ const Properties = () => {
     rooms: 2,
     rate: 15000,
     isAvailable: true,
+    ownerName: "",
+    ownerContact: "",
   });
 
   const handleToggleAvailability = (id: number) => {
@@ -102,6 +110,8 @@ const Properties = () => {
       location: newProperty.location || "",
       isAvailable: newProperty.isAvailable || true,
       createdAt: new Date(),
+      ownerName: newProperty.ownerName || undefined,
+      ownerContact: newProperty.ownerContact || undefined
     };
     
     setProperties([...properties, propertyToAdd]);
@@ -117,16 +127,169 @@ const Properties = () => {
     });
   };
 
+  const handleEdit = (property: Property) => {
+    setSelectedProperty(property);
+    setNewProperty({
+      type: property.type,
+      rooms: property.rooms,
+      rate: property.rate,
+      details: property.details,
+      location: property.location,
+      isAvailable: property.isAvailable,
+      ownerName: property.ownerName,
+      ownerContact: property.ownerContact
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateProperty = () => {
+    if (!selectedProperty) return;
+    
+    const updatedProperties = properties.map(prop => 
+      prop.id === selectedProperty.id
+        ? { 
+            ...prop, 
+            type: newProperty.type as RequestType,
+            rooms: newProperty.rooms as number,
+            rate: newProperty.rate as number,
+            details: newProperty.details || "",
+            location: newProperty.location || "",
+            isAvailable: newProperty.isAvailable as boolean,
+            ownerName: newProperty.ownerName || undefined,
+            ownerContact: newProperty.ownerContact || undefined
+          }
+        : prop
+    );
+    
+    setProperties(updatedProperties);
+    toast.success("Property updated successfully");
+    setIsEditDialogOpen(false);
+    setSelectedProperty(null);
+  };
+
+  const handleDelete = (id: number) => {
+    setProperties(properties.filter(prop => prop.id !== id));
+  };
+
   const filteredProperties = properties.filter(prop => {
     const matchesSearch = 
       prop.location?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      prop.details?.toLowerCase().includes(searchTerm.toLowerCase());
+      prop.details?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      prop.ownerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      prop.ownerContact?.includes(searchTerm);
       
     const matchesType = activeTypeFilter === "ALL" || prop.type === activeTypeFilter;
     const matchesAvailability = availabilityFilter === "ALL" || prop.isAvailable === availabilityFilter;
     
     return matchesSearch && matchesType && matchesAvailability;
   });
+
+  const propertyForm = (
+    <div className="grid gap-4 py-4">
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="type" className="text-right">
+          Type
+        </Label>
+        <Select 
+          value={newProperty.type}
+          onValueChange={(value) => setNewProperty({...newProperty, type: value as RequestType})}
+        >
+          <SelectTrigger className="col-span-3">
+            <SelectValue placeholder="Select type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="RENT">Rent</SelectItem>
+            <SelectItem value="PURCHASE">Purchase</SelectItem>
+            <SelectItem value="SALE">Sale</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="rooms" className="text-right">
+          Rooms
+        </Label>
+        <Select 
+          value={newProperty.rooms?.toString()}
+          onValueChange={(value) => setNewProperty({...newProperty, rooms: parseInt(value)})}
+        >
+          <SelectTrigger className="col-span-3">
+            <SelectValue placeholder="Select rooms" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="1">1</SelectItem>
+            <SelectItem value="2">2</SelectItem>
+            <SelectItem value="3">3</SelectItem>
+            <SelectItem value="4">4</SelectItem>
+            <SelectItem value="5">5+</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="rate" className="text-right">
+          Rate
+        </Label>
+        <Input
+          id="rate"
+          type="number"
+          value={newProperty.rate}
+          onChange={(e) => setNewProperty({...newProperty, rate: parseFloat(e.target.value)})}
+          className="col-span-3"
+        />
+      </div>
+      
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="location" className="text-right">
+          Location
+        </Label>
+        <Input
+          id="location"
+          value={newProperty.location || ""}
+          onChange={(e) => setNewProperty({...newProperty, location: e.target.value})}
+          className="col-span-3"
+        />
+      </div>
+      
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="ownerName" className="text-right">
+          Owner Name (Optional)
+        </Label>
+        <Input
+          id="ownerName"
+          value={newProperty.ownerName || ""}
+          onChange={(e) => setNewProperty({...newProperty, ownerName: e.target.value})}
+          className="col-span-3"
+          placeholder="Optional"
+        />
+      </div>
+      
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="ownerContact" className="text-right">
+          Owner Contact
+        </Label>
+        <Input
+          id="ownerContact"
+          value={newProperty.ownerContact || ""}
+          onChange={(e) => setNewProperty({...newProperty, ownerContact: e.target.value})}
+          className="col-span-3"
+          placeholder="Phone number"
+        />
+      </div>
+      
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="details" className="text-right">
+          Details
+        </Label>
+        <Input
+          id="details"
+          value={newProperty.details || ""}
+          onChange={(e) => setNewProperty({...newProperty, details: e.target.value})}
+          className="col-span-3"
+        />
+      </div>
+    </div>
+  );
 
   return (
     <DashboardLayout title="Properties">
@@ -144,84 +307,7 @@ const Properties = () => {
               </DialogDescription>
             </DialogHeader>
             
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="type" className="text-right">
-                  Type
-                </Label>
-                <Select 
-                  value={newProperty.type}
-                  onValueChange={(value) => setNewProperty({...newProperty, type: value as RequestType})}
-                >
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="RENT">Rent</SelectItem>
-                    <SelectItem value="PURCHASE">Purchase</SelectItem>
-                    <SelectItem value="SALE">Sale</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="rooms" className="text-right">
-                  Rooms
-                </Label>
-                <Select 
-                  value={newProperty.rooms?.toString()}
-                  onValueChange={(value) => setNewProperty({...newProperty, rooms: parseInt(value)})}
-                >
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Select rooms" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1</SelectItem>
-                    <SelectItem value="2">2</SelectItem>
-                    <SelectItem value="3">3</SelectItem>
-                    <SelectItem value="4">4</SelectItem>
-                    <SelectItem value="5">5+</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="rate" className="text-right">
-                  Rate
-                </Label>
-                <Input
-                  id="rate"
-                  type="number"
-                  value={newProperty.rate}
-                  onChange={(e) => setNewProperty({...newProperty, rate: parseFloat(e.target.value)})}
-                  className="col-span-3"
-                />
-              </div>
-              
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="location" className="text-right">
-                  Location
-                </Label>
-                <Input
-                  id="location"
-                  value={newProperty.location || ""}
-                  onChange={(e) => setNewProperty({...newProperty, location: e.target.value})}
-                  className="col-span-3"
-                />
-              </div>
-              
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="details" className="text-right">
-                  Details
-                </Label>
-                <Input
-                  id="details"
-                  value={newProperty.details || ""}
-                  onChange={(e) => setNewProperty({...newProperty, details: e.target.value})}
-                  className="col-span-3"
-                />
-              </div>
-            </div>
+            {propertyForm}
             
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
@@ -233,7 +319,7 @@ const Properties = () => {
 
       <div className="mb-6">
         <Input
-          placeholder="Search by location or details..."
+          placeholder="Search by location, details, or owner..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-md"
@@ -309,10 +395,31 @@ const Properties = () => {
               key={property.id}
               property={property}
               onToggleAvailability={handleToggleAvailability}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
             />
           ))}
         </div>
       )}
+
+      {/* Edit Property Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Property</DialogTitle>
+            <DialogDescription>
+              Update property details
+            </DialogDescription>
+          </DialogHeader>
+          
+          {propertyForm}
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleUpdateProperty}>Update Property</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 };

@@ -26,6 +26,8 @@ export interface Property {
   location?: string;
   isAvailable: boolean;
   createdAt: Date;
+  ownerName?: string;
+  ownerContact?: string;
 }
 
 export interface FinanceRecord {
@@ -35,4 +37,12 @@ export interface FinanceRecord {
   type: "INCOME" | "EXPENSE";
   description: string;
   category: "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER";
+}
+
+export interface DailyExpense {
+  id: number;
+  date: Date;
+  amount: number;
+  description: string;
+  category: "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER";
 }

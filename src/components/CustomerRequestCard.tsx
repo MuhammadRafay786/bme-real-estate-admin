@@ -1,14 +1,27 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomerRequest, Status } from "@/models/types";
 import { toast } from "sonner";
+import { Edit, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface CustomerRequestCardProps {
   request: CustomerRequest;
   onStatusChange: (id: number, status: Status) => void;
+  onDelete: (id: number) => void;
+  onEdit: (request: CustomerRequest) => void;
 }
 
 const statusColors = {
@@ -25,10 +38,27 @@ const typeColors = {
   SALE: "bg-blue-500 text-white",
 };
 
-const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({ request, onStatusChange }) => {
+const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({ 
+  request, 
+  onStatusChange,
+  onDelete,
+  onEdit 
+}) => {
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
   const handleStatusChange = (status: Status) => {
     onStatusChange(request.id, status);
     toast.success(`Request status updated to ${status}`);
+  };
+
+  const handleDelete = () => {
+    setShowDeleteDialog(true);
+  };
+
+  const confirmDelete = () => {
+    onDelete(request.id);
+    setShowDeleteDialog(false);
+    toast.success("Request deleted successfully");
   };
 
   return (
@@ -56,12 +86,47 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({ request, onSt
         )}
       </CardContent>
       <CardFooter className="flex flex-wrap gap-2 p-4 pt-0">
-        <Button variant="outline" size="sm" className="ml-auto"
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="flex items-center gap-1"
+          onClick={() => onEdit(request)}
+        >
+          <Edit className="h-4 w-4" /> Edit
+        </Button>
+        <Button 
+          size="sm" 
+          variant="outline" 
+          className="flex items-center gap-1 text-red-500 hover:text-red-700"
+          onClick={handleDelete}
+        >
+          <Trash2 className="h-4 w-4" /> Delete
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="ml-auto"
           onClick={() => handleStatusChange(request.status === "ACTIVE" ? "COMPLETED" : "ACTIVE")}
         >
           {request.status === "ACTIVE" ? "Mark Complete" : "Mark Active"}
         </Button>
       </CardFooter>
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the customer request for {request.name}.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };

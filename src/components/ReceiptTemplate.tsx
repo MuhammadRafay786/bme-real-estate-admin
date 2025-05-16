@@ -5,20 +5,31 @@ import { CustomerRequest } from "@/models/types";
 interface ReceiptTemplateProps {
   request: CustomerRequest;
   receiptNumber: string;
+  additionalData?: {
+    totalAmount: number;
+    address: string;
+    area: string;
+  };
 }
 
 const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
   request,
   receiptNumber,
+  additionalData = { totalAmount: 0, address: "", area: "" }
 }) => {
+  const totalAmount = additionalData.totalAmount > 0 ? additionalData.totalAmount : request.advancePaid * 2;
+  const balanceAmount = totalAmount - request.advancePaid;
+
   return (
     <div className="max-w-3xl mx-auto bg-white p-8 shadow rounded">
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-4">
         <div className="flex items-center gap-3">
-          <div className="bg-bme-green text-white p-2 rounded-full">
-            <span className="font-bold">BME</span>
-          </div>
+          <img 
+            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+            alt="BME Logo" 
+            className="h-16"
+          />
           <div>
             <h2 className="text-xl font-bold text-bme-green">BISMILLAH BME REAL ESTATE & MARKETING</h2>
             <p className="text-sm text-gray-500">We deal in all kind of properties & developments</p>
@@ -56,13 +67,13 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Address</label>
-          <p className="border p-2 rounded h-12"></p>
+          <p className="border p-2 rounded h-12">{additionalData.address}</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-600">Area</label>
-            <p className="border p-2 rounded"></p>
+            <p className="border p-2 rounded">{additionalData.area}</p>
           </div>
           <div>
             <div className="flex items-center mt-6">
@@ -75,22 +86,22 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Total Amount</label>
-            <p className="border p-2 rounded"></p>
+            <p className="border p-2 rounded">₨{totalAmount.toLocaleString()}</p>
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-600">Received Amount</label>
-            <p className="border p-2 rounded font-bold">{request.advancePaid}</p>
+            <p className="border p-2 rounded font-bold">₨{request.advancePaid.toLocaleString()}</p>
           </div>
-          <div className="flex gap-4 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-600">Monthly Installment</label>
-              <p className="border p-2 rounded"></p>
+              <label className="block text-sm font-medium text-gray-600">Balance</label>
+              <p className="border p-2 rounded">₨{balanceAmount.toLocaleString()}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600">Fixed Installment</label>
+              <label className="block text-sm font-medium text-gray-600">{request.type === "RENT" ? "Monthly" : "Fixed"} Installment</label>
               <p className="border p-2 rounded"></p>
             </div>
           </div>

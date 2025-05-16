@@ -24,10 +24,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
       {/* Sidebar */}
       <div className="bg-bme-green text-white w-full md:w-64 md:min-h-screen p-4">
         <div className="flex items-center justify-center md:justify-start mb-8 mt-4">
-          <div className="flex flex-col items-center md:items-start">
-            <h2 className="text-2xl font-bold text-bme-gold">BME</h2>
-            <p className="text-xs">REAL ESTATE & MARKETING</p>
-          </div>
+          <img 
+            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+            alt="BME Logo" 
+            className="h-16 mr-2"
+          />
         </div>
 
         <nav className="space-y-2">
@@ -126,7 +127,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
       {/* Main content */}
       <div className="flex-1 overflow-hidden">
         <header className="bg-white border-b p-4 sticky top-0 z-10">
-          <div className="container mx-auto">
+          <div className="container mx-auto flex items-center">
+            <img 
+              src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+              alt="BME Logo" 
+              className="h-8 mr-3 md:hidden"
+            />
             <h1 className="text-2xl font-bold">{title}</h1>
           </div>
         </header>

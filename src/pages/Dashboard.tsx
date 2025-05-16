@@ -7,6 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustomerRequest, Status, RequestType } from "@/models/types";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { toast } from "sonner";
 
 // Sample data for demonstration
 const sampleRequests: CustomerRequest[] = [
@@ -65,6 +81,9 @@ const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTypeFilter, setActiveTypeFilter] = useState<RequestType | "ALL">("ALL");
   const [activeStatusFilter, setActiveStatusFilter] = useState<Status | "ALL">("ALL");
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<CustomerRequest | null>(null);
+  const [editForm, setEditForm] = useState<Partial<CustomerRequest>>({});
 
   // Load requests from localStorage or use sample data
   useEffect(() => {
@@ -88,14 +107,65 @@ const Dashboard = () => {
     }
   }, []);
 
+  // Save to localStorage whenever requests change
+  useEffect(() => {
+    if (requests.length > 0) {
+      localStorage.setItem('customerRequests', JSON.stringify(requests));
+    }
+  }, [requests]);
+
   const handleStatusChange = (id: number, status: Status) => {
     const updatedRequests = requests.map(req => 
       req.id === id ? { ...req, status, updatedAt: new Date() } : req
     );
     setRequests(updatedRequests);
+  };
+
+  const handleDelete = (id: number) => {
+    const updatedRequests = requests.filter(req => req.id !== id);
+    setRequests(updatedRequests);
+  };
+
+  const handleEdit = (request: CustomerRequest) => {
+    setSelectedRequest(request);
+    setEditForm({
+      name: request.name,
+      mobile: request.mobile,
+      type: request.type,
+      rooms: request.rooms,
+      details: request.details,
+      advancePaid: request.advancePaid,
+      status: request.status
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateRequest = () => {
+    if (!selectedRequest || !editForm.name || !editForm.mobile) {
+      toast.error("Please fill out all required fields");
+      return;
+    }
+
+    const updatedRequests = requests.map(req => 
+      req.id === selectedRequest.id
+        ? { 
+            ...req, 
+            name: editForm.name || req.name,
+            mobile: editForm.mobile || req.mobile,
+            type: editForm.type || req.type,
+            rooms: editForm.rooms || req.rooms,
+            details: editForm.details || req.details,
+            advancePaid: editForm.advancePaid !== undefined ? editForm.advancePaid : req.advancePaid,
+            status: editForm.status || req.status,
+            updatedAt: new Date()
+          }
+        : req
+    );
     
-    // Update localStorage
-    localStorage.setItem('customerRequests', JSON.stringify(updatedRequests));
+    setRequests(updatedRequests);
+    toast.success("Customer request updated successfully");
+    setIsEditDialogOpen(false);
+    setSelectedRequest(null);
   };
 
   const filteredRequests = requests.filter(req => {
@@ -209,6 +279,8 @@ const Dashboard = () => {
               key={request.id}
               request={request}
               onStatusChange={handleStatusChange}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
             />
           ))}
         </div>
@@ -221,6 +293,132 @@ const Dashboard = () => {
           </Button>
         </Link>
       </div>
+
+      {/* Edit Request Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Customer Request</DialogTitle>
+          </DialogHeader>
+          
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                Name
+              </Label>
+              <Input
+                id="name"
+                value={editForm.name || ""}
+                onChange={(e) => setEditForm({...editForm, name: e.target.value})}
+                className="col-span-3"
+              />
+            </div>
+            
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="mobile" className="text-right">
+                Mobile
+              </Label>
+              <Input
+                id="mobile"
+                value={editForm.mobile || ""}
+                onChange={(e) => setEditForm({...editForm, mobile: e.target.value})}
+                className="col-span-3"
+              />
+            </div>
+            
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="type" className="text-right">
+                Type
+              </Label>
+              <Select 
+                value={editForm.type}
+                onValueChange={(value) => setEditForm({...editForm, type: value as RequestType})}
+              >
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="RENT">Rent</SelectItem>
+                  <SelectItem value="PURCHASE">Purchase</SelectItem>
+                  <SelectItem value="SALE">Sale</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="rooms" className="text-right">
+                Rooms
+              </Label>
+              <Select 
+                value={editForm.rooms?.toString()}
+                onValueChange={(value) => setEditForm({...editForm, rooms: parseInt(value)})}
+              >
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select rooms" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1</SelectItem>
+                  <SelectItem value="2">2</SelectItem>
+                  <SelectItem value="3">3</SelectItem>
+                  <SelectItem value="4">4</SelectItem>
+                  <SelectItem value="5">5+</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="advancePaid" className="text-right">
+                Advance Paid
+              </Label>
+              <Input
+                id="advancePaid"
+                type="number"
+                value={editForm.advancePaid || 0}
+                onChange={(e) => setEditForm({...editForm, advancePaid: parseFloat(e.target.value)})}
+                className="col-span-3"
+              />
+            </div>
+            
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="status" className="text-right">
+                Status
+              </Label>
+              <Select 
+                value={editForm.status}
+                onValueChange={(value) => setEditForm({...editForm, status: value as Status})}
+              >
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVE">Active</SelectItem>
+                  <SelectItem value="COMPLETED">Completed</SelectItem>
+                  <SelectItem value="SOLD">Sold</SelectItem>
+                  <SelectItem value="RENTED">Rented</SelectItem>
+                  <SelectItem value="ARCHIVED">Archived</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="details" className="text-right">
+                Details
+              </Label>
+              <Input
+                id="details"
+                value={editForm.details || ""}
+                onChange={(e) => setEditForm({...editForm, details: e.target.value})}
+                className="col-span-3"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleUpdateRequest}>Update Request</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 };
