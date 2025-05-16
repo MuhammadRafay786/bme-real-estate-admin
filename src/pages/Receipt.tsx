@@ -6,13 +6,13 @@ import ReceiptTemplate from "@/components/ReceiptTemplate";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Download, Printer, Edit } from "lucide-react";
-import { CustomerRequest } from "@/models/types";
 import { toast } from "sonner";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { CustomerRequest } from "@/models/types";
 
 const Receipt = () => {
   const { id } = useParams<{ id: string }>();
