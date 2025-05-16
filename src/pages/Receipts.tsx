@@ -37,21 +37,23 @@ const Receipts = () => {
     }
   }, []);
 
-  // Filter requests with advance payment only
-  const requestsWithAdvance = requests.filter(req => req.advancePaid > 0);
-  
-  const filteredRequests = requestsWithAdvance.filter(req => 
+  // Filter requests based on search term
+  const filteredRequests = requests.filter(req => 
     req.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     req.mobile.includes(searchTerm)
   );
 
   const handleGenerateReceipt = () => {
-    if (!selectedRequestId) {
-      toast.error("Please select a customer");
-      return;
+    if (selectedRequestId) {
+      navigate(`/receipt/${selectedRequestId}`);
+    } else {
+      // Create a new receipt without associated request
+      navigate(`/receipt`);
     }
-    
-    navigate(`/receipt/${selectedRequestId}`);
+  };
+
+  const handleCreateNewReceipt = () => {
+    navigate(`/receipt`); // Go to receipt page without ID for new receipt
   };
 
   return (
@@ -61,7 +63,7 @@ const Receipts = () => {
           <CardContent className="p-6">
             <div className="bg-bme-green text-white p-4 rounded-t-lg -mt-6 -mx-6 mb-6">
               <h2 className="text-xl font-bold">Generate Receipt</h2>
-              <p className="text-sm opacity-80">Create receipts for customer advance payments</p>
+              <p className="text-sm opacity-80">Create receipts for customers</p>
             </div>
 
             <div className="space-y-6">
@@ -74,7 +76,7 @@ const Receipts = () => {
               </div>
               
               <div className="space-y-2">
-                <label className="text-sm font-medium">Select Customer</label>
+                <label className="text-sm font-medium">Select Existing Customer (Optional)</label>
                 <Select
                   value={selectedRequestId}
                   onValueChange={setSelectedRequestId}
@@ -85,16 +87,18 @@ const Receipts = () => {
                   <SelectContent>
                     {filteredRequests.map((request) => (
                       <SelectItem key={request.id} value={String(request.id)}>
-                        {request.name} - ₨{request.advancePaid.toLocaleString()} ({request.rooms} Room {request.type})
+                        {request.name} - {request.rooms} Room {request.type}
+                        {request.budget > 0 ? ` (Budget: ₨${request.budget.toLocaleString()})` : ''}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                <p className="text-xs text-gray-500 mt-1">Select a customer or create a new receipt without selecting</p>
               </div>
               
-              {filteredRequests.length === 0 && (
+              {filteredRequests.length === 0 && searchTerm && (
                 <div className="text-center py-6 bg-gray-50 rounded">
-                  <p className="text-gray-500">No customers with advance payment found</p>
+                  <p className="text-gray-500">No customers found matching your search</p>
                 </div>
               )}
 
@@ -105,9 +109,8 @@ const Receipts = () => {
                 <Button 
                   onClick={handleGenerateReceipt} 
                   className="bg-bme-gold text-bme-dark hover:bg-bme-gold/90"
-                  disabled={!selectedRequestId}
                 >
-                  Generate Receipt
+                  {selectedRequestId ? "Generate Receipt for Selected Customer" : "Create New Receipt"}
                 </Button>
               </div>
             </div>

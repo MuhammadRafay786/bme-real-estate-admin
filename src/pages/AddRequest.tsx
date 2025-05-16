@@ -74,7 +74,9 @@ const AddRequest = () => {
     type: "RENT",
     rooms: 2,
     details: "",
-    advancePaid: 0,
+    budget: 0,
+    familyMembers: 1,
+    preferredLocation: "",
     status: "ACTIVE",
   });
   
@@ -100,14 +102,14 @@ const AddRequest = () => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name === "advancePaid" ? parseFloat(value) : value,
+      [name]: name === "budget" || name === "familyMembers" ? parseFloat(value) : value,
     });
   };
 
   const handleSelectChange = (name: string, value: string) => {
     setFormData({
       ...formData,
-      [name]: name === "rooms" ? parseInt(value) : value,
+      [name]: name === "rooms" || name === "familyMembers" ? parseInt(value) : value,
     });
   };
 
@@ -131,7 +133,9 @@ const AddRequest = () => {
       type: formData.type as RequestType,
       rooms: formData.rooms || 2,
       details: formData.details,
-      advancePaid: formData.advancePaid || 0,
+      budget: formData.budget || 0,
+      familyMembers: formData.familyMembers || 1,
+      preferredLocation: formData.preferredLocation || "",
       status: formData.status as Status,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -221,16 +225,47 @@ const AddRequest = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="advancePaid">Advance Paid (PKR)</Label>
+                  <Label htmlFor="familyMembers">Number of Family Members</Label>
+                  <Select 
+                    value={formData.familyMembers?.toString()} 
+                    onValueChange={(value) => handleSelectChange("familyMembers", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select family members" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">1</SelectItem>
+                      <SelectItem value="2">2</SelectItem>
+                      <SelectItem value="3">3</SelectItem>
+                      <SelectItem value="4">4</SelectItem>
+                      <SelectItem value="5">5</SelectItem>
+                      <SelectItem value="6">6+</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="preferredLocation">Preferred Location</Label>
+                  <Input
+                    id="preferredLocation"
+                    name="preferredLocation"
+                    value={formData.preferredLocation}
+                    onChange={handleInputChange}
+                    placeholder="Enter preferred location"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="budget">Budget (PKR)</Label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <span className="text-gray-500 sm:text-sm">₨</span>
                     </div>
                     <Input
-                      id="advancePaid"
-                      name="advancePaid"
+                      id="budget"
+                      name="budget"
                       type="number"
-                      value={formData.advancePaid}
+                      value={formData.budget}
                       onChange={handleInputChange}
                       placeholder="0"
                       className="pl-8"

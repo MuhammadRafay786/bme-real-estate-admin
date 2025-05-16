@@ -84,6 +84,7 @@ const Dashboard = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<CustomerRequest | null>(null);
   const [editForm, setEditForm] = useState<Partial<CustomerRequest>>({});
+  const [activeTab, setActiveTab] = useState<"active" | "completed">("active");
 
   // Load requests from localStorage or use sample data
   useEffect(() => {
@@ -100,10 +101,10 @@ const Dashboard = () => {
         setRequests(formattedRequests);
       } catch (error) {
         console.error("Error parsing stored requests:", error);
-        setRequests(sampleRequests);
+        setRequests([]);
       }
     } else {
-      setRequests(sampleRequests);
+      setRequests([]);
     }
   }, []);
 
@@ -119,6 +120,13 @@ const Dashboard = () => {
       req.id === id ? { ...req, status, updatedAt: new Date() } : req
     );
     setRequests(updatedRequests);
+    
+    if (status === "COMPLETED") {
+      toast.success("Request marked as completed and moved to completed section");
+      setActiveTab("completed");
+    } else {
+      toast.success("Request status updated");
+    }
   };
 
   const handleDelete = (id: number) => {
@@ -134,7 +142,9 @@ const Dashboard = () => {
       type: request.type,
       rooms: request.rooms,
       details: request.details,
-      advancePaid: request.advancePaid,
+      budget: request.budget,
+      familyMembers: request.familyMembers,
+      preferredLocation: request.preferredLocation,
       status: request.status
     });
     setIsEditDialogOpen(true);
@@ -155,7 +165,9 @@ const Dashboard = () => {
             type: editForm.type || req.type,
             rooms: editForm.rooms || req.rooms,
             details: editForm.details || req.details,
-            advancePaid: editForm.advancePaid !== undefined ? editForm.advancePaid : req.advancePaid,
+            budget: editForm.budget !== undefined ? editForm.budget : req.budget,
+            familyMembers: editForm.familyMembers !== undefined ? editForm.familyMembers : req.familyMembers,
+            preferredLocation: editForm.preferredLocation || req.preferredLocation,
             status: editForm.status || req.status,
             updatedAt: new Date()
           }
@@ -168,6 +180,7 @@ const Dashboard = () => {
     setSelectedRequest(null);
   };
 
+  // Filter requests based on search term, type, and status
   const filteredRequests = requests.filter(req => {
     const matchesSearch = 
       req.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -179,6 +192,10 @@ const Dashboard = () => {
     
     return matchesSearch && matchesType && matchesStatus;
   });
+
+  // Separate active and completed requests
+  const activeRequests = filteredRequests.filter(req => req.status !== "COMPLETED");
+  const completedRequests = filteredRequests.filter(req => req.status === "COMPLETED");
 
   return (
     <DashboardLayout title="Dashboard">
@@ -268,23 +285,53 @@ const Dashboard = () => {
         </Tabs>
       </div>
 
-      {filteredRequests.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-gray-500">No requests found matching your filters.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredRequests.map((request) => (
-            <CustomerRequestCard
-              key={request.id}
-              request={request}
-              onStatusChange={handleStatusChange}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-            />
-          ))}
-        </div>
-      )}
+      {/* Tab navigation for Active and Completed sections */}
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as "active" | "completed")} className="mb-6">
+        <TabsList>
+          <TabsTrigger value="active">Active Requests ({activeRequests.length})</TabsTrigger>
+          <TabsTrigger value="completed">Completed Requests ({completedRequests.length})</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="active" className="mt-6">
+          {activeRequests.length === 0 ? (
+            <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <p className="text-gray-500">No active requests found matching your filters.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {activeRequests.map((request) => (
+                <CustomerRequestCard
+                  key={request.id}
+                  request={request}
+                  onStatusChange={handleStatusChange}
+                  onDelete={handleDelete}
+                  onEdit={handleEdit}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="completed" className="mt-6">
+          {completedRequests.length === 0 ? (
+            <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <p className="text-gray-500">No completed requests found matching your filters.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {completedRequests.map((request) => (
+                <CustomerRequestCard
+                  key={request.id}
+                  request={request}
+                  onStatusChange={handleStatusChange}
+                  onDelete={handleDelete}
+                  onEdit={handleEdit}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
       
       <div className="mt-6 text-center">
         <Link to="/receipts">
@@ -365,16 +412,50 @@ const Dashboard = () => {
                 </SelectContent>
               </Select>
             </div>
+            
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="familyMembers" className="text-right">
+                Family Members
+              </Label>
+              <Select 
+                value={editForm.familyMembers?.toString()}
+                onValueChange={(value) => setEditForm({...editForm, familyMembers: parseInt(value)})}
+              >
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select family members" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1</SelectItem>
+                  <SelectItem value="2">2</SelectItem>
+                  <SelectItem value="3">3</SelectItem>
+                  <SelectItem value="4">4</SelectItem>
+                  <SelectItem value="5">5</SelectItem>
+                  <SelectItem value="6">6+</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="advancePaid" className="text-right">
-                Advance Paid
+              <Label htmlFor="preferredLocation" className="text-right">
+                Preferred Location
               </Label>
               <Input
-                id="advancePaid"
+                id="preferredLocation"
+                value={editForm.preferredLocation || ""}
+                onChange={(e) => setEditForm({...editForm, preferredLocation: e.target.value})}
+                className="col-span-3"
+              />
+            </div>
+
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="budget" className="text-right">
+                Budget
+              </Label>
+              <Input
+                id="budget"
                 type="number"
-                value={editForm.advancePaid || 0}
-                onChange={(e) => setEditForm({...editForm, advancePaid: parseFloat(e.target.value)})}
+                value={editForm.budget || 0}
+                onChange={(e) => setEditForm({...editForm, budget: parseFloat(e.target.value)})}
                 className="col-span-3"
               />
             </div>

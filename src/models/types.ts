@@ -1,6 +1,7 @@
 
+// src/models/types.ts
 export type RequestType = "RENT" | "PURCHASE" | "SALE";
-export type Status = "ACTIVE" | "COMPLETED" | "SOLD" | "RENTED" | "ARCHIVED";
+export type Status = "ACTIVE" | "COMPLETED" | "RENTED" | "SOLD" | "ARCHIVED";
 
 export interface CustomerRequest {
   id: number;
@@ -9,9 +10,9 @@ export interface CustomerRequest {
   type: RequestType;
   rooms: number;
   details?: string;
-  advancePaid: number;
-  receiptPdf?: string;
-  agreementPdf?: string;
+  budget?: number;
+  familyMembers?: number; 
+  preferredLocation?: string;
   status: Status;
   createdAt: Date;
   updatedAt: Date;
@@ -22,27 +23,8 @@ export interface Property {
   type: RequestType;
   rooms: number;
   rate: number;
-  details?: string;
-  location?: string;
+  details: string;
+  location: string;
   isAvailable: boolean;
   createdAt: Date;
-  ownerName?: string;
-  ownerContact?: string;
-}
-
-export interface FinanceRecord {
-  id: number;
-  date: Date;
-  amount: number;
-  type: "INCOME" | "EXPENSE";
-  description: string;
-  category: "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER";
-}
-
-export interface DailyExpense {
-  id: number;
-  date: Date;
-  amount: number;
-  description: string;
-  category: "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER";
 }

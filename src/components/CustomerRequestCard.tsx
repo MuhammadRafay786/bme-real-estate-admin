@@ -48,7 +48,6 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({
 
   const handleStatusChange = (status: Status) => {
     onStatusChange(request.id, status);
-    toast.success(`Request status updated to ${status}`);
   };
 
   const handleDelete = () => {
@@ -71,6 +70,8 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({
         <div className="text-sm text-muted-foreground mb-2">
           <p>Mobile: {request.mobile}</p>
           <p>Rooms: {request.rooms}</p>
+          {request.familyMembers && <p>Family Members: {request.familyMembers}</p>}
+          {request.preferredLocation && <p>Location: {request.preferredLocation}</p>}
           <p>Created: {new Date(request.createdAt).toLocaleDateString()}</p>
           {request.details && <p className="mt-2">{request.details}</p>}
         </div>
@@ -78,10 +79,10 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({
           <span className="font-medium mr-2">Status:</span>
           <Badge variant="outline" className={statusColors[request.status]}>{request.status}</Badge>
         </div>
-        {request.advancePaid > 0 && (
+        {request.budget > 0 && (
           <div className="mt-2">
-            <span className="font-medium">Advance: </span>
-            <span className="text-green-600 font-semibold">₨{request.advancePaid.toLocaleString()}</span>
+            <span className="font-medium">Budget: </span>
+            <span className="text-green-600 font-semibold">₨{request.budget.toLocaleString()}</span>
           </div>
         )}
       </CardContent>
