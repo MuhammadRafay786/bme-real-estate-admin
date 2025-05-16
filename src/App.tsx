@@ -19,59 +19,56 @@ import Receipts from "./pages/Receipts";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-// Create the QueryClient inside the component to ensure it's created during render
 const App = () => {
   // Create a new QueryClient instance
   const queryClient = new QueryClient();
   
   return (
-    <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/dashboard" element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                } />
-                <Route path="/properties" element={
-                  <ProtectedRoute>
-                    <Properties />
-                  </ProtectedRoute>
-                } />
-                <Route path="/finance" element={
-                  <ProtectedRoute>
-                    <Finance />
-                  </ProtectedRoute>
-                } />
-                <Route path="/add-request" element={
-                  <ProtectedRoute>
-                    <AddRequest />
-                  </ProtectedRoute>
-                } />
-                <Route path="/receipts" element={
-                  <ProtectedRoute>
-                    <Receipts />
-                  </ProtectedRoute>
-                } />
-                <Route path="/receipt/:id" element={
-                  <ProtectedRoute>
-                    <Receipt />
-                  </ProtectedRoute>
-                } />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </React.StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/dashboard" element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              } />
+              <Route path="/properties" element={
+                <ProtectedRoute>
+                  <Properties />
+                </ProtectedRoute>
+              } />
+              <Route path="/finance" element={
+                <ProtectedRoute>
+                  <Finance />
+                </ProtectedRoute>
+              } />
+              <Route path="/add-request" element={
+                <ProtectedRoute>
+                  <AddRequest />
+                </ProtectedRoute>
+              } />
+              <Route path="/receipts" element={
+                <ProtectedRoute>
+                  <Receipts />
+                </ProtectedRoute>
+              } />
+              <Route path="/receipt/:id" element={
+                <ProtectedRoute>
+                  <Receipt />
+                </ProtectedRoute>
+              } />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 };
 
