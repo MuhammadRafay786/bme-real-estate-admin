@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerRequest } from "@/models/types";
-import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const Receipts = () => {
@@ -15,7 +14,7 @@ const Receipts = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRequestId, setSelectedRequestId] = useState<string>("");
   
-  // Load requests from localStorage or use sample data
+  // Load requests from localStorage only once on component mount
   useEffect(() => {
     const storedRequests = localStorage.getItem('customerRequests');
     if (storedRequests) {
@@ -61,7 +60,21 @@ const Receipts = () => {
               <p className="text-sm opacity-80">Create receipts for customers</p>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-6 mt-4">              
+              <div className="flex justify-center">
+                <Button 
+                  onClick={() => navigate("/receipt")}
+                  className="bg-bme-gold text-bme-dark hover:bg-bme-gold/90 px-8 py-3 text-lg"
+                >
+                  Create New Receipt
+                </Button>
+              </div>
+
+              <div className="text-center mt-4">
+                <p className="text-sm text-gray-600">- OR -</p>
+                <p className="text-base font-medium mt-2">Select an existing customer</p>
+              </div>
+              
               <div className="space-y-2">
                 <Input
                   placeholder="Search by name or mobile..."
@@ -71,7 +84,6 @@ const Receipts = () => {
               </div>
               
               <div className="space-y-2">
-                <label className="text-sm font-medium">Select Existing Customer (Optional)</label>
                 <Select
                   value={selectedRequestId}
                   onValueChange={setSelectedRequestId}
@@ -88,7 +100,6 @@ const Receipts = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-gray-500 mt-1">Select a customer or create a new receipt</p>
               </div>
               
               {filteredRequests.length === 0 && searchTerm && (
@@ -101,12 +112,14 @@ const Receipts = () => {
                 <Button type="button" variant="outline" onClick={() => navigate("/dashboard")}>
                   Back to Dashboard
                 </Button>
-                <Button 
-                  onClick={handleGenerateReceipt} 
-                  className="bg-bme-gold text-bme-dark hover:bg-bme-gold/90"
-                >
-                  {selectedRequestId ? "Generate Receipt for Selected Customer" : "Create New Receipt"}
-                </Button>
+                {selectedRequestId && (
+                  <Button 
+                    onClick={handleGenerateReceipt} 
+                    className="bg-bme-green text-white hover:bg-bme-green/90"
+                  >
+                    Generate Receipt for Selected Customer
+                  </Button>
+                )}
               </div>
             </div>
           </CardContent>
