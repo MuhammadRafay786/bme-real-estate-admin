@@ -14,6 +14,7 @@ import Properties from "./pages/Properties";
 import Finance from "./pages/Finance";
 import AddRequest from "./pages/AddRequest";
 import Receipt from "./pages/Receipt";
+import Receipts from "./pages/Receipts";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -47,6 +48,11 @@ const App = () => (
             <Route path="/add-request" element={
               <ProtectedRoute>
                 <AddRequest />
+              </ProtectedRoute>
+            } />
+            <Route path="/receipts" element={
+              <ProtectedRoute>
+                <Receipts />
               </ProtectedRoute>
             } />
             <Route path="/receipt/:id" element={

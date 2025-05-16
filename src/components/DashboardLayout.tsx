@@ -1,7 +1,7 @@
 
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Building, DollarSign, PlusCircle, LogOut } from "lucide-react";
+import { Home, Building, DollarSign, PlusCircle, LogOut, Receipt } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -89,6 +89,21 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
           >
             <PlusCircle className="mr-3 h-5 w-5" />
             Add Request
+          </NavLink>
+          
+          <NavLink
+            to="/receipts"
+            className={({ isActive }) =>
+              cn(
+                "flex items-center px-4 py-3 rounded-md transition-colors",
+                isActive
+                  ? "bg-bme-gold text-bme-dark"
+                  : "hover:bg-bme-green/80"
+              )
+            }
+          >
+            <Receipt className="mr-3 h-5 w-5" />
+            Receipts
           </NavLink>
         </nav>
 

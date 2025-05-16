@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import CustomerRequestCard from "@/components/CustomerRequestCard";
@@ -61,15 +61,41 @@ const sampleRequests: CustomerRequest[] = [
 ];
 
 const Dashboard = () => {
-  const [requests, setRequests] = useState<CustomerRequest[]>(sampleRequests);
+  const [requests, setRequests] = useState<CustomerRequest[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTypeFilter, setActiveTypeFilter] = useState<RequestType | "ALL">("ALL");
   const [activeStatusFilter, setActiveStatusFilter] = useState<Status | "ALL">("ALL");
 
+  // Load requests from localStorage or use sample data
+  useEffect(() => {
+    const storedRequests = localStorage.getItem('customerRequests');
+    if (storedRequests) {
+      try {
+        const parsedRequests = JSON.parse(storedRequests);
+        // Convert string dates back to Date objects
+        const formattedRequests = parsedRequests.map((req: any) => ({
+          ...req,
+          createdAt: new Date(req.createdAt),
+          updatedAt: new Date(req.updatedAt)
+        }));
+        setRequests(formattedRequests);
+      } catch (error) {
+        console.error("Error parsing stored requests:", error);
+        setRequests(sampleRequests);
+      }
+    } else {
+      setRequests(sampleRequests);
+    }
+  }, []);
+
   const handleStatusChange = (id: number, status: Status) => {
-    setRequests(requests.map(req => 
+    const updatedRequests = requests.map(req => 
       req.id === id ? { ...req, status, updatedAt: new Date() } : req
-    ));
+    );
+    setRequests(updatedRequests);
+    
+    // Update localStorage
+    localStorage.setItem('customerRequests', JSON.stringify(updatedRequests));
   };
 
   const filteredRequests = requests.filter(req => {
@@ -187,6 +213,14 @@ const Dashboard = () => {
           ))}
         </div>
       )}
+      
+      <div className="mt-6 text-center">
+        <Link to="/receipts">
+          <Button variant="outline" className="bg-bme-gold text-bme-dark hover:bg-bme-gold/90">
+            Manage Receipts
+          </Button>
+        </Link>
+      </div>
     </DashboardLayout>
   );
 };

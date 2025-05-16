@@ -120,15 +120,32 @@ const AddRequest = () => {
       return;
     }
     
-    // In a real app, we would save this to the database
-    // For this demo, we'll just show a success message and redirect
-    toast.success("Customer request added successfully!");
-    
     // Generate a random ID for demo purposes
     const requestId = Math.floor(Math.random() * 1000) + 1;
     
-    // In a real app, we would redirect to the generated receipt
-    navigate(`/receipt/${requestId}`);
+    // Create new customer request object
+    const newRequest: CustomerRequest = {
+      id: requestId,
+      name: formData.name || "",
+      mobile: formData.mobile || "",
+      type: formData.type as RequestType,
+      rooms: formData.rooms || 2,
+      details: formData.details,
+      advancePaid: formData.advancePaid || 0,
+      status: formData.status as Status,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    // In a real app with state management, we would dispatch an action here
+    // For this demo, we'll use localStorage to simulate persistent storage
+    const existingRequests = localStorage.getItem('customerRequests');
+    const requests = existingRequests ? JSON.parse(existingRequests) : [];
+    requests.push(newRequest);
+    localStorage.setItem('customerRequests', JSON.stringify(requests));
+    
+    toast.success("Customer request added successfully!");
+    navigate(`/dashboard`);
   };
 
   return (
@@ -136,6 +153,11 @@ const AddRequest = () => {
       <div className="max-w-4xl mx-auto">
         <Card>
           <CardContent className="p-6">
+            <div className="bg-bme-green text-white p-4 rounded-t-lg -mt-6 -mx-6 mb-6">
+              <h2 className="text-xl font-bold">New Customer Request</h2>
+              <p className="text-sm opacity-80">Create a new customer property request</p>
+            </div>
+            
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
@@ -145,7 +167,7 @@ const AddRequest = () => {
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    placeholder="Full name"
+                    placeholder="Enter customer name"
                     required
                   />
                 </div>
@@ -157,7 +179,7 @@ const AddRequest = () => {
                     name="mobile"
                     value={formData.mobile}
                     onChange={handleInputChange}
-                    placeholder="+92-XXX-XXXXXXX"
+                    placeholder="Enter mobile number"
                     required
                   />
                 </div>
@@ -199,15 +221,21 @@ const AddRequest = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="advancePaid">Advance Paid</Label>
-                  <Input
-                    id="advancePaid"
-                    name="advancePaid"
-                    type="number"
-                    value={formData.advancePaid}
-                    onChange={handleInputChange}
-                    placeholder="0"
-                  />
+                  <Label htmlFor="advancePaid">Advance Paid (PKR)</Label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span className="text-gray-500 sm:text-sm">₨</span>
+                    </div>
+                    <Input
+                      id="advancePaid"
+                      name="advancePaid"
+                      type="number"
+                      value={formData.advancePaid}
+                      onChange={handleInputChange}
+                      placeholder="0"
+                      className="pl-8"
+                    />
+                  </div>
                 </div>
                 
                 <div className="space-y-2">
@@ -270,10 +298,10 @@ const AddRequest = () => {
               
               <div className="flex justify-end space-x-4 pt-4">
                 <Button type="button" variant="outline" onClick={() => navigate("/dashboard")}>
-                  Cancel
+                  Reset
                 </Button>
                 <Button type="submit" className="bg-bme-green hover:bg-bme-green/90">
-                  Save Request & Generate Receipt
+                  Create Request
                 </Button>
               </div>
             </form>

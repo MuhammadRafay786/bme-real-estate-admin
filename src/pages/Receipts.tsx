@@ -1,0 +1,121 @@
+
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import DashboardLayout from "@/components/DashboardLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { CustomerRequest } from "@/models/types";
+import { toast } from "sonner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const Receipts = () => {
+  const navigate = useNavigate();
+  const [requests, setRequests] = useState<CustomerRequest[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedRequestId, setSelectedRequestId] = useState<string>("");
+  
+  // Load requests from localStorage or use sample data
+  useEffect(() => {
+    const storedRequests = localStorage.getItem('customerRequests');
+    if (storedRequests) {
+      try {
+        const parsedRequests = JSON.parse(storedRequests);
+        // Convert string dates back to Date objects
+        const formattedRequests = parsedRequests.map((req: any) => ({
+          ...req,
+          createdAt: new Date(req.createdAt),
+          updatedAt: new Date(req.updatedAt)
+        }));
+        setRequests(formattedRequests);
+      } catch (error) {
+        console.error("Error parsing stored requests:", error);
+        setRequests([]);
+      }
+    } else {
+      setRequests([]);
+    }
+  }, []);
+
+  // Filter requests with advance payment only
+  const requestsWithAdvance = requests.filter(req => req.advancePaid > 0);
+  
+  const filteredRequests = requestsWithAdvance.filter(req => 
+    req.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    req.mobile.includes(searchTerm)
+  );
+
+  const handleGenerateReceipt = () => {
+    if (!selectedRequestId) {
+      toast.error("Please select a customer");
+      return;
+    }
+    
+    navigate(`/receipt/${selectedRequestId}`);
+  };
+
+  return (
+    <DashboardLayout title="Receipt Management">
+      <div className="max-w-4xl mx-auto">
+        <Card>
+          <CardContent className="p-6">
+            <div className="bg-bme-green text-white p-4 rounded-t-lg -mt-6 -mx-6 mb-6">
+              <h2 className="text-xl font-bold">Generate Receipt</h2>
+              <p className="text-sm opacity-80">Create receipts for customer advance payments</p>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <Input
+                  placeholder="Search by name or mobile..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Select Customer</label>
+                <Select
+                  value={selectedRequestId}
+                  onValueChange={setSelectedRequestId}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a customer" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {filteredRequests.map((request) => (
+                      <SelectItem key={request.id} value={String(request.id)}>
+                        {request.name} - ₨{request.advancePaid.toLocaleString()} ({request.rooms} Room {request.type})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {filteredRequests.length === 0 && (
+                <div className="text-center py-6 bg-gray-50 rounded">
+                  <p className="text-gray-500">No customers with advance payment found</p>
+                </div>
+              )}
+
+              <div className="flex justify-end space-x-4 pt-4">
+                <Button type="button" variant="outline" onClick={() => navigate("/dashboard")}>
+                  Back to Dashboard
+                </Button>
+                <Button 
+                  onClick={handleGenerateReceipt} 
+                  className="bg-bme-gold text-bme-dark hover:bg-bme-gold/90"
+                  disabled={!selectedRequestId}
+                >
+                  Generate Receipt
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default Receipts;

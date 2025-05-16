@@ -1,6 +1,5 @@
 
 import React from "react";
-import { Link } from "react-router-dom";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,14 +51,11 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({ request, onSt
         {request.advancePaid > 0 && (
           <div className="mt-2">
             <span className="font-medium">Advance: </span>
-            <span className="text-green-600 font-semibold">${request.advancePaid}</span>
+            <span className="text-green-600 font-semibold">₨{request.advancePaid.toLocaleString()}</span>
           </div>
         )}
       </CardContent>
       <CardFooter className="flex flex-wrap gap-2 p-4 pt-0">
-        <Link to={`/receipt/${request.id}`}>
-          <Button variant="outline" size="sm">Generate Receipt</Button>
-        </Link>
         <Button variant="outline" size="sm" className="ml-auto"
           onClick={() => handleStatusChange(request.status === "ACTIVE" ? "COMPLETED" : "ACTIVE")}
         >
