@@ -172,6 +172,8 @@ const Finance = () => {
       description: newIncome.description || "",
       type: "INCOME",
       category: newIncome.category as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER",
+      paymentMethod: "CASH", // Adding the missing property
+      createdAt: new Date() // Adding the missing property
     };
     
     setRecords([...records, incomeToAdd]);

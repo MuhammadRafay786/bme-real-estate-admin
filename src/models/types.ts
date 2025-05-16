@@ -39,7 +39,7 @@ export interface FinanceRecord {
   type: "INCOME" | "EXPENSE";
   description: string;
   category: string;
-  paymentMethod: string;
+  paymentMethod?: string; // Make optional to match current implementation
   createdAt: Date;
 }
 
@@ -50,4 +50,3 @@ export interface DailyExpense {
   description: string;
   category: string;
 }
-
