@@ -33,7 +33,7 @@ const sampleRequests: CustomerRequest[] = [
     type: "RENT",
     rooms: 2,
     details: "Looking for a 2-room apartment in Sector 10",
-    advancePaid: 10000,
+    budget: 10000,
     status: "ACTIVE",
     createdAt: new Date("2024-05-10"),
     updatedAt: new Date("2024-05-10")
@@ -45,7 +45,7 @@ const sampleRequests: CustomerRequest[] = [
     type: "PURCHASE",
     rooms: 3,
     details: "Interested in buying a 3-room house in Hawkes Bay Town",
-    advancePaid: 50000,
+    budget: 50000,
     status: "ACTIVE",
     createdAt: new Date("2024-05-12"),
     updatedAt: new Date("2024-05-12")
@@ -57,7 +57,7 @@ const sampleRequests: CustomerRequest[] = [
     type: "SALE",
     rooms: 4,
     details: "Wants to sell property in Allahbaksh Goth",
-    advancePaid: 0,
+    budget: 0,
     status: "COMPLETED",
     createdAt: new Date("2024-05-05"),
     updatedAt: new Date("2024-05-08")
@@ -69,7 +69,7 @@ const sampleRequests: CustomerRequest[] = [
     type: "RENT",
     rooms: 2,
     details: "Looking for a 2-room flat near Karachi West",
-    advancePaid: 15000,
+    budget: 15000,
     status: "RENTED",
     createdAt: new Date("2024-05-01"),
     updatedAt: new Date("2024-05-03")

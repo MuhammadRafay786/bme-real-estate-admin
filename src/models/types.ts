@@ -27,4 +27,23 @@ export interface Property {
   location: string;
   isAvailable: boolean;
   createdAt: Date;
+  ownerName?: string;
+  ownerContact?: string;
+}
+
+// Add these types for Finance page
+export interface FinanceRecord {
+  id: number;
+  date: Date;
+  amount: number;
+  type: "INCOME" | "EXPENSE";
+  description: string;
+  category: string;
+  paymentMethod: string;
+  createdAt: Date;
+}
+
+export interface DailyExpense {
+  date: string;
+  total: number;
 }
