@@ -31,7 +31,7 @@ export interface Property {
   ownerContact?: string;
 }
 
-// Add these types for Finance page
+// Updated types for Finance page
 export interface FinanceRecord {
   id: number;
   date: Date;
@@ -44,6 +44,10 @@ export interface FinanceRecord {
 }
 
 export interface DailyExpense {
-  date: string;
-  total: number;
+  id: number;
+  date: Date;
+  amount: number;
+  description: string;
+  category: string;
 }
+
