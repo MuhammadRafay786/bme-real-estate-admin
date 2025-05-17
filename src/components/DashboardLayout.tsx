@@ -20,14 +20,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
-      {/* Sidebar */}
-      <div className="bg-bme-green text-white w-full md:w-64 md:min-h-screen p-4">
-        <div className="flex items-center justify-center md:justify-start mb-8 mt-4">
+    <div className="min-h-screen flex">
+      {/* Fixed Sidebar */}
+      <div className="bg-bme-green text-white w-64 fixed h-screen p-4 overflow-y-auto">
+        <div className="flex items-center justify-center mb-8 mt-4">
           <img 
-            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+            src="/lovable-uploads/ea2fd858-2651-48db-aa67-ed6b31129c04.png" 
             alt="BME Logo" 
-            className="h-16 mr-2"
+            className="h-16"
           />
         </div>
 
@@ -108,7 +108,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
           </NavLink>
         </nav>
 
-        <div className="absolute bottom-0 left-0 w-full md:w-64 p-4">
+        <div className="absolute bottom-0 left-0 w-64 p-4 bg-bme-green">
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
               <p className="text-sm font-medium">{user?.email}</p>
@@ -124,15 +124,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
         </div>
       </div>
 
-      {/* Main content */}
-      <div className="flex-1 overflow-hidden">
+      {/* Main content with margin to accommodate fixed sidebar */}
+      <div className="flex-1 ml-64">
         <header className="bg-white border-b p-4 sticky top-0 z-10">
           <div className="container mx-auto flex items-center">
-            <img 
-              src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
-              alt="BME Logo" 
-              className="h-8 mr-3 md:hidden"
-            />
             <h1 className="text-2xl font-bold">{title}</h1>
           </div>
         </header>

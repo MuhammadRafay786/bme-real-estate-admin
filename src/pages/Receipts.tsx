@@ -43,11 +43,7 @@ const Receipts = () => {
   );
 
   const handleGenerateReceipt = () => {
-    if (selectedRequestId) {
-      navigate(`/receipt/${selectedRequestId}`);
-    } else {
-      navigate("/receipt");
-    }
+    navigate(`/receipt/${selectedRequestId}`);
   };
 
   return (
@@ -94,7 +90,8 @@ const Receipts = () => {
                   <SelectContent>
                     {filteredRequests.map((request) => (
                       <SelectItem key={request.id} value={String(request.id)}>
-                        {request.name} - {request.rooms} Room {request.type}
+                        {request.name} - {request.rooms} Room 
+                        {request.type === "RENT" ? " FOR RENT" : " FOR SALE"}
                         {request.budget > 0 ? ` (Budget: ₨${request.budget.toLocaleString()})` : ''}
                       </SelectItem>
                     ))}

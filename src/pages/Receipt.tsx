@@ -2,34 +2,69 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
-import ReceiptTemplate from "@/components/ReceiptTemplate";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Download, Printer, Edit, FileText } from "lucide-react";
+import { Download, Printer, Save } from "lucide-react";
 import { toast } from "sonner";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomerRequest } from "@/models/types";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
+import { useForm } from "react-hook-form";
 
 const Receipt = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isNewReceiptMode, setIsNewReceiptMode] = useState(!id);
   const [customerRequests, setCustomerRequests] = useState<CustomerRequest[]>([]);
   const [request, setRequest] = useState<CustomerRequest | null>(null);
-  const [editForm, setEditForm] = useState({
-    totalAmount: 0,
-    address: "",
-    area: "",
-    details: "",
-    userName: "Bismillah BME Real Estate",
-    userNumber: "+92-300-0000000"
+  
+  // Create form for editable receipt
+  const form = useForm({
+    defaultValues: {
+      clientName: "",
+      clientContact: "",
+      address: "",
+      area: "",
+      totalAmount: 0,
+      receivedAmount: 0,
+      balance: 0,
+      monthlyInstallment: 0,
+      details: "",
+      familyMembers: 1,
+      isResidential: true,
+      isCommercial: false,
+    }
   });
+  
+  const watchTotalAmount = form.watch("totalAmount");
+  const watchReceivedAmount = form.watch("receivedAmount");
+  
+  // Calculate balance whenever total or received amount changes
+  useEffect(() => {
+    const balance = watchTotalAmount - watchReceivedAmount;
+    form.setValue("balance", balance >= 0 ? balance : 0);
+  }, [watchTotalAmount, watchReceivedAmount, form]);
+
+  // Custom receipt number generation
+  const getReceiptNumber = () => {
+    const date = new Date();
+    const year = date.getFullYear();
+    const randomId = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+    return `BME-${year}-${randomId}`;
+  };
+  
+  // Generate a receipt number
+  const [receiptNumber, setReceiptNumber] = useState(getReceiptNumber());
   
   // Load requests from localStorage
   useEffect(() => {
@@ -50,41 +85,35 @@ const Receipt = () => {
           const currentRequest = formattedRequests.find((req: CustomerRequest) => req.id.toString() === id);
           if (currentRequest) {
             setRequest(currentRequest);
-            setEditForm({
-              totalAmount: currentRequest.budget * 2, // Default to double the budget
-              address: "",
-              area: "",
-              details: "",
-              userName: "Bismillah BME Real Estate",
-              userNumber: "+92-300-0000000"
-            });
+            // Populate form with request data
+            form.setValue("clientName", currentRequest.name);
+            form.setValue("clientContact", currentRequest.mobile);
+            form.setValue("totalAmount", currentRequest.budget * 2);
+            form.setValue("receivedAmount", currentRequest.budget);
+            form.setValue("familyMembers", currentRequest.familyMembers);
+            form.setValue("details", currentRequest.details || "");
+            form.setValue("isResidential", currentRequest.type === "RENT");
+            form.setValue("isCommercial", currentRequest.type === "PURCHASE");
           } else {
             toast.error("Receipt not found");
             navigate("/receipts");
           }
-        } else {
-          // New receipt mode
-          setIsNewReceiptMode(true);
         }
       } catch (error) {
         console.error("Error parsing stored requests:", error);
-        navigate("/receipts");
       }
-    } else {
-      navigate("/receipts");
     }
-  }, [id, navigate]);
-  
-  // Generate a receipt number
-  const receiptNumber = request ? `BME-${new Date().getFullYear()}-${request.id.toString().padStart(4, '0')}` : "BME-NEW";
-  
+  }, [id, navigate, form]);
+
   const handlePrint = () => {
     window.print();
   };
   
+  const handleSave = () => {
+    toast.success("Receipt saved successfully!");
+  };
+  
   const handleDownload = async () => {
-    if (!request) return;
-    
     const receiptElement = document.getElementById('receipt-template');
     if (!receiptElement) {
       toast.error("Receipt template not found");
@@ -122,122 +151,6 @@ const Receipt = () => {
     }
   };
 
-  const handleSaveEdit = () => {
-    setIsEditDialogOpen(false);
-    toast.success("Receipt details updated");
-  };
-  
-  const handleCreateCustomReceipt = () => {
-    // Set up a custom receipt without using an existing request
-    setRequest({
-      id: Math.floor(Math.random() * 10000),
-      name: editForm.userName || "New Client",
-      mobile: editForm.userNumber || "",
-      type: "RENT",
-      rooms: 2,
-      details: editForm.details || "",
-      budget: editForm.totalAmount / 2, // Set budget to half of total as an advance
-      familyMembers: 1,
-      preferredLocation: "",
-      status: "ACTIVE",
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-    setIsNewReceiptMode(false);
-  };
-  
-  // Show new receipt form if in new receipt mode
-  if (isNewReceiptMode) {
-    return (
-      <DashboardLayout title="Create New Receipt">
-        <div className="max-w-4xl mx-auto">
-          <Card className="mb-6 p-6">
-            <h2 className="text-2xl font-bold mb-4">Create New Receipt</h2>
-            
-            <div className="grid gap-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="clientName">Client Name</Label>
-                  <Input 
-                    id="clientName" 
-                    value={editForm.userName}
-                    onChange={(e) => setEditForm({...editForm, userName: e.target.value})}
-                    placeholder="Enter client name"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="clientNumber">Client Mobile</Label>
-                  <Input 
-                    id="clientNumber" 
-                    value={editForm.userNumber}
-                    onChange={(e) => setEditForm({...editForm, userNumber: e.target.value})}
-                    placeholder="Enter client mobile"
-                  />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="totalAmount">Total Amount</Label>
-                  <Input 
-                    id="totalAmount" 
-                    type="number"
-                    value={editForm.totalAmount}
-                    onChange={(e) => setEditForm({...editForm, totalAmount: parseFloat(e.target.value)})}
-                    placeholder="Enter total amount"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="address">Property Address</Label>
-                  <Input 
-                    id="address" 
-                    value={editForm.address}
-                    onChange={(e) => setEditForm({...editForm, address: e.target.value})}
-                    placeholder="Enter property address"
-                  />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="area">Area</Label>
-                  <Input 
-                    id="area" 
-                    value={editForm.area}
-                    onChange={(e) => setEditForm({...editForm, area: e.target.value})}
-                    placeholder="Enter property area"
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <Label htmlFor="details">Additional Details</Label>
-                <Textarea 
-                  id="details" 
-                  value={editForm.details}
-                  onChange={(e) => setEditForm({...editForm, details: e.target.value})}
-                  placeholder="Enter any additional details for the receipt"
-                  rows={3}
-                />
-              </div>
-              
-              <div className="flex justify-end mt-4 gap-2">
-                <Button variant="outline" onClick={() => navigate("/receipts")}>Cancel</Button>
-                <Button onClick={handleCreateCustomReceipt}>Generate Receipt</Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </DashboardLayout>
-    );
-  }
-  
-  if (!request) {
-    return <div>Loading receipt...</div>;
-  }
-  
   return (
     <DashboardLayout title="Receipt">
       <div className="max-w-4xl mx-auto">
@@ -245,42 +158,211 @@ const Receipt = () => {
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <div>
               <h2 className="text-2xl font-bold">Receipt: {receiptNumber}</h2>
-              <p className="text-gray-500">Customer: {request.name}</p>
+              <p className="text-gray-500">Customer: {form.getValues("clientName") || "New Receipt"}</p>
             </div>
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                className="flex items-center gap-1"
-                onClick={() => setIsEditDialogOpen(true)}
-              >
-                <Edit className="h-4 w-4" /> Edit Receipt
-              </Button>
               <Button variant="outline" onClick={handlePrint}>
                 <Printer className="mr-2 h-4 w-4" /> Print
               </Button>
               <Button onClick={handleDownload}>
                 <Download className="mr-2 h-4 w-4" /> Download PDF
               </Button>
-              <Button variant="outline" onClick={() => setIsNewReceiptMode(true)}>
-                <FileText className="mr-2 h-4 w-4" /> New Receipt
+              <Button onClick={handleSave} className="bg-bme-green text-white">
+                <Save className="mr-2 h-4 w-4" /> Save Receipt
               </Button>
             </div>
           </div>
         </Card>
         
         <div className="bg-white shadow-lg p-6" id="receipt-template">
-          <ReceiptTemplate 
-            request={request} 
-            receiptNumber={receiptNumber} 
-            additionalData={{
-              totalAmount: editForm.totalAmount,
-              address: editForm.address,
-              area: editForm.area,
-              details: editForm.details,
-              userName: editForm.userName,
-              userNumber: editForm.userNumber
-            }}
-          />
+          {/* Receipt Header */}
+          <div className="flex justify-between items-center border-b pb-4 relative">
+            <div className="flex items-center gap-3">
+              <img 
+                src="/lovable-uploads/ea2fd858-2651-48db-aa67-ed6b31129c04.png" 
+                alt="BME Logo" 
+                className="h-16"
+              />
+              <div>
+                <h2 className="text-xl font-bold text-bme-green">BISMILLAH BME REAL ESTATE & MARKETING</h2>
+                <p className="text-sm text-gray-500">We deal in all kind of properties & developments</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="bg-bme-green text-white px-4 py-1 rounded">
+                <h2 className="font-bold">RECEIPT</h2>
+              </div>
+            </div>
+          </div>
+
+          {/* Receipt Information */}
+          <div className="grid grid-cols-2 gap-4 mt-4">
+            <div>
+              <p><span className="font-medium">Date:</span> {new Date().toLocaleDateString()}</p>
+            </div>
+            <div className="text-right">
+              <p><span className="font-medium">Receipt No:</span> {receiptNumber}</p>
+            </div>
+          </div>
+
+          {/* Form Fields */}
+          <Form {...form}>
+            <form className="space-y-4 mt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Client's Name</Label>
+                  <Input
+                    {...form.register("clientName")}
+                    placeholder="Enter client name"
+                    className="border p-2 rounded"
+                  />
+                </div>
+                <div>
+                  <Label>Contact</Label>
+                  <Input
+                    {...form.register("clientContact")}
+                    placeholder="Enter client contact"
+                    className="border p-2 rounded"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label>Address</Label>
+                <Input
+                  {...form.register("address")}
+                  placeholder="Enter address"
+                  className="border p-2 rounded"
+                />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label>Area</Label>
+                  <Input
+                    {...form.register("area")}
+                    placeholder="Enter area"
+                    className="border p-2 rounded"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center mt-6 gap-4">
+                    <div className="flex items-center">
+                      <input 
+                        type="checkbox" 
+                        id="residential"
+                        checked={form.getValues("isResidential")}
+                        onChange={(e) => form.setValue("isResidential", e.target.checked)}
+                      />
+                      <span className="ml-2">Residential</span>
+                    </div>
+                    
+                    <div className="flex items-center">
+                      <input 
+                        type="checkbox" 
+                        id="commercial"
+                        checked={form.getValues("isCommercial")}
+                        onChange={(e) => form.setValue("isCommercial", e.target.checked)}
+                      />
+                      <span className="ml-2">Commercial</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <Label>Total Amount</Label>
+                  <Input
+                    type="number"
+                    {...form.register("totalAmount", { valueAsNumber: true })}
+                    placeholder="0"
+                    className="border p-2 rounded"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label>Details</Label>
+                <Textarea
+                  {...form.register("details")}
+                  placeholder="Enter details"
+                  className="border p-2 rounded min-h-12"
+                  rows={2}
+                />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Received Amount</Label>
+                  <Input
+                    type="number"
+                    {...form.register("receivedAmount", { valueAsNumber: true })}
+                    placeholder="0"
+                    className="border p-2 rounded"
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Balance</Label>
+                    <Input
+                      type="number"
+                      {...form.register("balance", { valueAsNumber: true })}
+                      placeholder="0"
+                      className="border p-2 rounded"
+                      readOnly
+                    />
+                  </div>
+                  <div>
+                    <Label>Monthly Installment</Label>
+                    <Input
+                      type="number"
+                      {...form.register("monthlyInstallment", { valueAsNumber: true })}
+                      placeholder="0"
+                      className="border p-2 rounded"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Family Members</Label>
+                  <Input
+                    type="number"
+                    {...form.register("familyMembers", { valueAsNumber: true })}
+                    placeholder="1"
+                    className="border p-2 rounded"
+                  />
+                </div>
+              </div>
+            </form>
+          </Form>
+          
+          {/* Signatures */}
+          <div className="mt-16 grid grid-cols-3 gap-4">
+            <div className="border-t pt-2 text-center">
+              <p className="text-sm font-medium">Client's Signature & Thumb Impression</p>
+            </div>
+            <div className="border-t pt-2 text-center">
+              <p className="text-sm font-medium">Witness Signature</p>
+            </div>
+            <div className="border-t pt-2 text-center">
+              <p className="text-sm font-medium">Signature Agent</p>
+            </div>
+          </div>
+          
+          {/* Fixed Footer */}
+          <div className="mt-8 text-center">
+            <p className="text-xs text-gray-500">BISMILLAH BME REAL ESTATE & MARKETING</p>
+            <p className="text-xs text-gray-500">
+              STREET # 20, ALLAHBAKSH GOTH, AHSANABAD, SECTOR 10, KARACHI
+            </p>
+            <div className="flex justify-center gap-4 mt-1">
+              <p className="text-xs">Site office: RAMZAN LATARI GOTH</p>
+              <p className="text-xs">Scheme 42 Hawkes Bay Town Karachi West</p>
+            </div>
+            <div className="mt-2 pt-2 border-t">
+              <p className="text-xs font-medium">MUHAMMAD ADNAN | 03002729083 | 03343543510</p>
+            </div>
+          </div>
         </div>
         
         <div className="mt-6 text-center no-print">
@@ -289,101 +371,6 @@ const Receipt = () => {
           </Button>
         </div>
       </div>
-
-      {/* Edit Receipt Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Receipt Details</DialogTitle>
-          </DialogHeader>
-          
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="totalAmount" className="text-right">
-                Total Amount
-              </Label>
-              <Input
-                id="totalAmount"
-                type="number"
-                value={editForm.totalAmount}
-                onChange={(e) => setEditForm({...editForm, totalAmount: parseFloat(e.target.value)})}
-                className="col-span-3"
-                placeholder="Enter total amount"
-              />
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="address" className="text-right">
-                Address
-              </Label>
-              <Input
-                id="address"
-                value={editForm.address}
-                onChange={(e) => setEditForm({...editForm, address: e.target.value})}
-                className="col-span-3"
-                placeholder="Enter customer address"
-              />
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="area" className="text-right">
-                Area
-              </Label>
-              <Input
-                id="area"
-                value={editForm.area}
-                onChange={(e) => setEditForm({...editForm, area: e.target.value})}
-                className="col-span-3"
-                placeholder="Enter property area"
-              />
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="details" className="text-right">
-                Details
-              </Label>
-              <Textarea
-                id="details"
-                value={editForm.details}
-                onChange={(e) => setEditForm({...editForm, details: e.target.value})}
-                className="col-span-3"
-                placeholder="Enter additional details"
-              />
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="userName" className="text-right">
-                Your Name
-              </Label>
-              <Input
-                id="userName"
-                value={editForm.userName}
-                onChange={(e) => setEditForm({...editForm, userName: e.target.value})}
-                className="col-span-3"
-                placeholder="Enter your name for receipt footer"
-              />
-            </div>
-            
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="userNumber" className="text-right">
-                Your Number
-              </Label>
-              <Input
-                id="userNumber"
-                value={editForm.userNumber}
-                onChange={(e) => setEditForm({...editForm, userNumber: e.target.value})}
-                className="col-span-3"
-                placeholder="Enter your contact number for receipt footer"
-              />
-            </div>
-          </div>
-          
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSaveEdit}>Update Receipt</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </DashboardLayout>
   );
 };

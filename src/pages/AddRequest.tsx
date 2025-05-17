@@ -35,7 +35,7 @@ const sampleProperties: Property[] = [
   },
   {
     id: 3,
-    type: "SALE",
+    type: "PURCHASE",
     rooms: 4,
     rate: 7500000,
     details: "4-room house with garden in Allahbaksh Goth",
@@ -198,9 +198,8 @@ const AddRequest = () => {
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="RENT">Rent</SelectItem>
-                      <SelectItem value="PURCHASE">Purchase</SelectItem>
-                      <SelectItem value="SALE">Sale</SelectItem>
+                      <SelectItem value="RENT">FOR RENT</SelectItem>
+                      <SelectItem value="PURCHASE">FOR SALE</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -285,8 +284,6 @@ const AddRequest = () => {
                     <SelectContent>
                       <SelectItem value="ACTIVE">Active</SelectItem>
                       <SelectItem value="COMPLETED">Completed</SelectItem>
-                      <SelectItem value="RENTED">Rented</SelectItem>
-                      <SelectItem value="SOLD">Sold</SelectItem>
                       <SelectItem value="ARCHIVED">Archived</SelectItem>
                     </SelectContent>
                   </Select>
@@ -315,7 +312,7 @@ const AddRequest = () => {
                     {matchingProperties.map((prop) => (
                       <div key={prop.id} className="bg-white p-3 rounded border flex justify-between items-center">
                         <div>
-                          <p className="font-medium">{prop.rooms}-Room {prop.type === "RENT" ? "for Rent" : "for Sale"}</p>
+                          <p className="font-medium">{prop.rooms}-Room {prop.type === "RENT" ? "FOR RENT" : "FOR SALE"}</p>
                           <p className="text-sm text-gray-600">{prop.location}</p>
                           <p className="text-sm">{prop.details}</p>
                         </div>
