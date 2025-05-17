@@ -198,8 +198,8 @@ const AddRequest = () => {
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="RENT">FOR RENT</SelectItem>
-                      <SelectItem value="PURCHASE">FOR SALE</SelectItem>
+                      <SelectItem value="RENT">RENT</SelectItem>
+                      <SelectItem value="PURCHASE">PURCHASE</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

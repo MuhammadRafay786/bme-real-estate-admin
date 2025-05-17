@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import PropertyCard from "@/components/PropertyCard";
 import { Button } from "@/components/ui/button";
@@ -68,7 +67,26 @@ const sampleProperties: Property[] = [
 ];
 
 const Properties = () => {
-  const [properties, setProperties] = useState<Property[]>(sampleProperties);
+  // Load properties from localStorage or use sample data
+  const loadProperties = () => {
+    const stored = localStorage.getItem('properties');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        // Convert string dates back to Date objects
+        return parsed.map((prop: any) => ({
+          ...prop,
+          createdAt: new Date(prop.createdAt)
+        }));
+      } catch (error) {
+        console.error("Error loading properties:", error);
+        return sampleProperties;
+      }
+    }
+    return sampleProperties;
+  };
+  
+  const [properties, setProperties] = useState<Property[]>(loadProperties());
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTypeFilter, setActiveTypeFilter] = useState<RequestType | "ALL">("ALL");
   const [availabilityFilter, setAvailabilityFilter] = useState<boolean | "ALL">("ALL");
@@ -85,6 +103,11 @@ const Properties = () => {
     ownerName: "",
     ownerContact: "",
   });
+
+  // Save properties to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('properties', JSON.stringify(properties));
+  }, [properties]);
 
   const handleToggleAvailability = (id: number) => {
     setProperties(properties.map(prop => 
@@ -198,9 +221,8 @@ const Properties = () => {
             <SelectValue placeholder="Select type" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="RENT">Rent</SelectItem>
-            <SelectItem value="PURCHASE">Purchase</SelectItem>
-            <SelectItem value="SALE">Sale</SelectItem>
+            <SelectItem value="RENT">For Rent</SelectItem>
+            <SelectItem value="SALE">For Sale</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -330,7 +352,7 @@ const Properties = () => {
         <Tabs defaultValue="ALL">
           <div className="mb-4">
             <h3 className="text-sm font-medium mb-2 text-gray-500">Filter by Type</h3>
-            <TabsList className="grid grid-cols-4 max-w-md">
+            <TabsList className="grid grid-cols-3 max-w-md">
               <TabsTrigger 
                 value="ALL"
                 onClick={() => setActiveTypeFilter("ALL")}
@@ -341,19 +363,13 @@ const Properties = () => {
                 value="RENT" 
                 onClick={() => setActiveTypeFilter("RENT")}
               >
-                Rent
-              </TabsTrigger>
-              <TabsTrigger 
-                value="PURCHASE" 
-                onClick={() => setActiveTypeFilter("PURCHASE")}
-              >
-                Purchase
+                For Rent
               </TabsTrigger>
               <TabsTrigger 
                 value="SALE" 
                 onClick={() => setActiveTypeFilter("SALE")}
               >
-                Sale
+                For Sale
               </TabsTrigger>
             </TabsList>
           </div>

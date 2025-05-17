@@ -20,12 +20,21 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex relative">
+      {/* Watermark Background */}
+      <div className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center">
+        <img 
+          src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+          alt="BME Watermark" 
+          className="w-1/2 h-1/2 opacity-5"
+        />
+      </div>
+      
       {/* Fixed Sidebar */}
-      <div className="bg-bme-green text-white w-64 fixed h-screen p-4 overflow-y-auto">
+      <div className="bg-bme-green text-white w-64 fixed h-screen p-4 overflow-y-auto z-10">
         <div className="flex items-center justify-center mb-8 mt-4">
           <img 
-            src="/lovable-uploads/ea2fd858-2651-48db-aa67-ed6b31129c04.png" 
+            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
             alt="BME Logo" 
             className="h-16"
           />
@@ -125,7 +134,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
       </div>
 
       {/* Main content with margin to accommodate fixed sidebar */}
-      <div className="flex-1 ml-64">
+      <div className="flex-1 ml-64 relative z-10">
         <header className="bg-white border-b p-4 sticky top-0 z-10">
           <div className="container mx-auto flex items-center">
             <h1 className="text-2xl font-bold">{title}</h1>

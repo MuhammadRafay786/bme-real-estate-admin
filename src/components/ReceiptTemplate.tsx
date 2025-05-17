@@ -12,6 +12,10 @@ interface ReceiptTemplateProps {
     details: string;
     userName: string;
     userNumber: string;
+    fatherName?: string;
+    nicNumber?: string;
+    plotNo?: string;
+    isRental?: boolean;
   };
 }
 
@@ -24,7 +28,11 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     area: "", 
     details: "", 
     userName: "Bismillah BME Real Estate", 
-    userNumber: "+92-300-0000000"
+    userNumber: "03002729083|03343543510",
+    fatherName: "",
+    nicNumber: "",
+    plotNo: "",
+    isRental: true
   }
 }) => {
   const totalAmount = additionalData.totalAmount > 0 ? additionalData.totalAmount : request.budget * 2;
@@ -79,8 +87,19 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
             <p className="border p-2 rounded">{request.name}</p>
           </div>
           <div>
+            <label className="block text-sm font-medium text-gray-600">Father's Name</label>
+            <p className="border p-2 rounded">{additionalData.fatherName}</p>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
             <label className="block text-sm font-medium text-gray-600">Contact</label>
             <p className="border p-2 rounded">{request.mobile}</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-600">NIC Number</label>
+            <p className="border p-2 rounded">{additionalData.nicNumber}</p>
           </div>
         </div>
         
@@ -96,13 +115,20 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           </div>
           <div>
             <div className="flex items-center mt-6">
-              <input type="checkbox" checked={request.type === "RENT"} readOnly />
-              <span className="ml-2">Residential</span>
+              <input type="checkbox" checked={additionalData.isRental} readOnly />
+              <span className="ml-2">RENT</span>
               
-              <input type="checkbox" className="ml-4" checked={request.type === "PURCHASE" || request.type === "SALE"} readOnly />
-              <span className="ml-2">Commercial</span>
+              <input type="checkbox" className="ml-4" checked={!additionalData.isRental} readOnly />
+              <span className="ml-2">PURCHASE</span>
             </div>
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-600">Plot No.</label>
+            <p className="border p-2 rounded">{additionalData.plotNo}</p>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-600">Total Amount</label>
             <p className="border p-2 rounded">₨{totalAmount.toLocaleString()}</p>
@@ -141,8 +167,13 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         )}
       </div>
 
+      {/* Note */}
+      <div className="mt-8 border-t pt-4 text-sm italic">
+        <p>NOTE: I have bought this built up/plot from BME Real Estate & Marketing through the concerned agency. I have thoroughly checked all records and terms & conditions and I am fully satisfied with them. In case of any objection, I shall not approach any court or governmental authority. I am fully responsible for any legal proceedings.</p>
+      </div>
+
       {/* Signatures */}
-      <div className="mt-16 grid grid-cols-3 gap-4 z-10 relative">
+      <div className="mt-6 grid grid-cols-3 gap-4 z-10 relative">
         <div className="border-t pt-2 text-center">
           <p className="text-sm font-medium">Client's Signature & Thumb Impression</p>
         </div>
@@ -165,7 +196,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           <p className="text-xs">Scheme 42 Hawkes Bay Town Karachi West</p>
         </div>
         <div className="mt-2 pt-2 border-t">
-          <p className="text-xs font-medium">{additionalData.userName} | {additionalData.userNumber}</p>
+          <p className="text-xs font-medium">MUHAMMAD ADNAN | 03002729083 | 03343543510</p>
         </div>
       </div>
     </div>
