@@ -40,12 +40,12 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-8 shadow rounded relative">
-      {/* Watermark Background - Pattern of logos */}
+      {/* Watermark Background - Pattern of logos with higher density */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{ 
           backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
           backgroundRepeat: 'repeat', 
-          backgroundSize: '200px',
+          backgroundSize: '100px', // Smaller size for more density
           opacity: 0.05
         }}></div>
       </div>

@@ -16,6 +16,7 @@ import Finance from "./pages/Finance";
 import AddRequest from "./pages/AddRequest";
 import Receipt from "./pages/Receipt";
 import Receipts from "./pages/Receipts";
+import MakeFlyers from "./pages/MakeFlyers";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -66,6 +67,11 @@ const App = () => {
               <Route path="/receipt/:id" element={
                 <ProtectedRoute>
                   <Receipt />
+                </ProtectedRoute>
+              } />
+              <Route path="/make-flyers" element={
+                <ProtectedRoute>
+                  <MakeFlyers />
                 </ProtectedRoute>
               } />
               <Route path="*" element={<NotFound />} />
