@@ -149,25 +149,51 @@ const Receipt = () => {
     try {
       toast.info("Generating PDF, please wait...");
       
+      // First set styles for better PDF generation
+      const originalStyles = receiptElement.style.cssText;
+      receiptElement.style.width = "210mm"; // A4 width
+      receiptElement.style.height = "auto";
+      receiptElement.style.padding = "10mm";
+      receiptElement.style.background = "white";
+      
+      // Generate canvas with higher quality settings
       const canvas = await html2canvas(receiptElement, {
-        scale: 2,
+        scale: 3, // Higher scale for better quality
         logging: false,
-        useCORS: true
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff"
       });
       
-      const imgData = canvas.toDataURL('image/png');
+      // Restore original styles
+      receiptElement.style.cssText = originalStyles;
       
-      // Create PDF
+      const imgData = canvas.toDataURL('image/jpeg', 1.0);
+      
+      // Create PDF with proper dimensions
+      const imgWidth = 210; // A4 width in mm
+      const pageHeight = 297; // A4 height in mm
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+      
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
         format: 'a4'
       });
       
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = canvas.height * imgWidth / canvas.width;
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
       
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      // Add new pages if needed for longer receipts
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+      
       pdf.save(`receipt_${receiptNumber}.pdf`);
       
       toast.success("Receipt downloaded successfully!");

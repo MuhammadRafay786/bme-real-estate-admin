@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -198,8 +197,8 @@ const AddRequest = () => {
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="RENT">FOR RENT</SelectItem>
-                      <SelectItem value="PURCHASE">FOR SALE</SelectItem>
+                      <SelectItem value="RENT">RENT</SelectItem>
+                      <SelectItem value="PURCHASE">PURCHASE</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

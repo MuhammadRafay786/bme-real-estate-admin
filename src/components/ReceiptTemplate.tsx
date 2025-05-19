@@ -40,14 +40,36 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-8 shadow rounded relative">
-      {/* Watermark Background - Pattern of logos with higher density */}
+      {/* Dense Watermark Background Pattern */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{ 
           backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
           backgroundRepeat: 'repeat', 
-          backgroundSize: '100px', // Smaller size for more density
-          opacity: 0.05
+          backgroundSize: '80px', // Smaller size for more density
+          opacity: 0.06
         }}></div>
+      </div>
+      
+      {/* Diagonal watermarks */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0" style={{
+          background: `repeating-linear-gradient(
+            45deg,
+            rgba(0, 0, 0, 0.01),
+            rgba(0, 0, 0, 0.01) 10px,
+            rgba(0, 0, 0, 0.02) 10px,
+            rgba(0, 0, 0, 0.02) 20px
+          )`
+        }}></div>
+      </div>
+      
+      {/* Extra watermark in center */}
+      <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+        <img 
+          src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+          alt="BME Logo" 
+          className="h-64 opacity-[0.04] rotate-12"
+        />
       </div>
       
       {/* Header */}
