@@ -21,13 +21,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
 
   return (
     <div className="min-h-screen flex relative">
-      {/* Watermark Background */}
-      <div className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center">
-        <img 
-          src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
-          alt="BME Watermark" 
-          className="w-1/2 h-1/2 opacity-5"
-        />
+      {/* Watermark Background - Create a pattern with multiple logos */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute inset-0" style={{ 
+          backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
+          backgroundRepeat: 'repeat', 
+          backgroundSize: '200px',
+          opacity: 0.05
+        }}></div>
       </div>
       
       {/* Fixed Sidebar */}

@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,6 +18,7 @@ import { FinanceRecord, DailyExpense } from "@/models/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Calendar } from "@/components/ui/calendar";
 import {
   Dialog,
   DialogContent,
@@ -36,17 +36,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Calendar as CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const Finance = () => {
   const [records, setRecords] = useState<FinanceRecord[]>([]);
   const [expenses, setExpenses] = useState<DailyExpense[]>([]);
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   // New expense form state
   const [newExpense, setNewExpense] = useState<Partial<DailyExpense>>({
-    date: new Date(),
+    date: selectedDate,
     amount: 0,
     description: "",
     category: "OTHER"
@@ -54,12 +57,62 @@ const Finance = () => {
 
   // New income form state
   const [newIncome, setNewIncome] = useState<Partial<FinanceRecord>>({
-    date: new Date(),
+    date: selectedDate,
     amount: 0,
     description: "",
     type: "INCOME",
     category: "OTHER"
   });
+  
+  // Load data from localStorage on component mount
+  useEffect(() => {
+    const savedRecords = localStorage.getItem('financeRecords');
+    const savedExpenses = localStorage.getItem('dailyExpenses');
+    
+    if (savedRecords) {
+      try {
+        const parsedRecords = JSON.parse(savedRecords);
+        // Convert string dates back to Date objects
+        const formattedRecords = parsedRecords.map((record: any) => ({
+          ...record,
+          date: new Date(record.date),
+          createdAt: record.createdAt ? new Date(record.createdAt) : new Date()
+        }));
+        setRecords(formattedRecords);
+      } catch (error) {
+        console.error("Error parsing stored finance records:", error);
+      }
+    }
+    
+    if (savedExpenses) {
+      try {
+        const parsedExpenses = JSON.parse(savedExpenses);
+        // Convert string dates back to Date objects
+        const formattedExpenses = parsedExpenses.map((expense: any) => ({
+          ...expense,
+          date: new Date(expense.date)
+        }));
+        setExpenses(formattedExpenses);
+      } catch (error) {
+        console.error("Error parsing stored daily expenses:", error);
+      }
+    }
+  }, []);
+  
+  // Save data to localStorage whenever records or expenses change
+  useEffect(() => {
+    localStorage.setItem('financeRecords', JSON.stringify(records));
+  }, [records]);
+  
+  useEffect(() => {
+    localStorage.setItem('dailyExpenses', JSON.stringify(expenses));
+  }, [expenses]);
+  
+  // Update form date when selected date changes
+  useEffect(() => {
+    setNewExpense(prev => ({ ...prev, date: selectedDate }));
+    setNewIncome(prev => ({ ...prev, date: selectedDate }));
+  }, [selectedDate]);
   
   const totalIncome = records
     .filter(record => record.type === "INCOME")
@@ -152,7 +205,7 @@ const Finance = () => {
     
     // Reset form
     setNewExpense({
-      date: new Date(),
+      date: selectedDate,
       amount: 0,
       description: "",
       category: "OTHER"
@@ -182,13 +235,26 @@ const Finance = () => {
     
     // Reset form
     setNewIncome({
-      date: new Date(),
+      date: selectedDate,
       amount: 0,
       description: "",
       type: "INCOME",
       category: "OTHER"
     });
   };
+
+  // Filter records and expenses by selected date if one is picked
+  const filteredRecords = selectedDate 
+    ? records.filter(record => 
+        record.date.toDateString() === selectedDate.toDateString()
+      )
+    : records;
+
+  const filteredExpenses = selectedDate
+    ? expenses.filter(expense => 
+        expense.date.toDateString() === selectedDate.toDateString()
+      )
+    : expenses;
 
   const dailyData = getDailyData();
   const categoryData = getCategoryData();
@@ -229,13 +295,25 @@ const Finance = () => {
                   <Label htmlFor="income-date" className="text-right">
                     Date
                   </Label>
-                  <Input
-                    id="income-date"
-                    type="date"
-                    value={newIncome.date ? new Date(newIncome.date).toISOString().split('T')[0] : ""}
-                    onChange={(e) => setNewIncome({...newIncome, date: new Date(e.target.value)})}
-                    className="col-span-3"
-                  />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className="col-span-3 justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {newIncome.date ? format(newIncome.date, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={newIncome.date}
+                        onSelect={(date) => setNewIncome({...newIncome, date})}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="income-category" className="text-right">
@@ -306,13 +384,25 @@ const Finance = () => {
                   <Label htmlFor="expense-date" className="text-right">
                     Date
                   </Label>
-                  <Input
-                    id="expense-date"
-                    type="date"
-                    value={newExpense.date ? new Date(newExpense.date).toISOString().split('T')[0] : ""}
-                    onChange={(e) => setNewExpense({...newExpense, date: new Date(e.target.value)})}
-                    className="col-span-3"
-                  />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className="col-span-3 justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {newExpense.date ? format(newExpense.date, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={newExpense.date}
+                        onSelect={(date) => setNewExpense({...newExpense, date})}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="expense-category" className="text-right">
@@ -354,6 +444,41 @@ const Finance = () => {
           </Dialog>
         </div>
       </div>
+      
+      {/* Date Filter */}
+      <Card className="mb-6">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-medium">Filter by Date</h3>
+              <p className="text-sm text-gray-500">Select a date to filter records</p>
+            </div>
+            <div className="flex gap-4">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant={"outline"} className="flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : "Select date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              {selectedDate && (
+                <Button variant="outline" onClick={() => setSelectedDate(undefined)}>
+                  Clear Filter
+                </Button>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Card>
@@ -477,14 +602,14 @@ const Finance = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {expenses.length === 0 ? (
+                    {filteredExpenses.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="px-4 py-4 text-center text-gray-500">
                           No daily expenses recorded. Click "Add Expense" to add one.
                         </td>
                       </tr>
                     ) : (
-                      expenses.map((expense) => (
+                      filteredExpenses.map((expense) => (
                         <tr key={expense.id} className="border-b">
                           <td className="px-4 py-2">{expense.date.toLocaleDateString()}</td>
                           <td className="px-4 py-2">{expense.description}</td>
@@ -516,14 +641,14 @@ const Finance = () => {
               </tr>
             </thead>
             <tbody>
-              {records.filter(r => r.type === "INCOME").length === 0 ? (
+              {filteredRecords.filter(r => r.type === "INCOME").length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-4 py-4 text-center text-gray-500">
                     No income transactions recorded. Click "Add Income" to add one.
                   </td>
                 </tr>
               ) : (
-                records.filter(r => r.type === "INCOME").map((record) => (
+                filteredRecords.filter(r => r.type === "INCOME").map((record) => (
                   <tr key={record.id} className="border-b">
                     <td className="px-4 py-2">{record.date.toLocaleDateString()}</td>
                     <td className="px-4 py-2">{record.description}</td>

@@ -27,7 +27,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     address: "", 
     area: "", 
     details: "", 
-    userName: "Bismillah BME Real Estate", 
+    userName: "MUHAMMAD ADNAN", 
     userNumber: "03002729083|03343543510",
     fatherName: "",
     nicNumber: "",
@@ -40,13 +40,14 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-8 shadow rounded relative">
-      {/* Watermark Logo */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
-        <img 
-          src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
-          alt="BME Watermark" 
-          className="w-3/4"
-        />
+      {/* Watermark Background - Pattern of logos */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0" style={{ 
+          backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
+          backgroundRepeat: 'repeat', 
+          backgroundSize: '200px',
+          opacity: 0.05
+        }}></div>
       </div>
       
       {/* Header */}
@@ -167,13 +168,13 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         )}
       </div>
 
-      {/* Note */}
+      {/* Note with clearer separation */}
       <div className="mt-8 border-t pt-4 text-sm italic">
-        <p>NOTE: I have bought this built up/plot from BME Real Estate & Marketing through the concerned agency. I have thoroughly checked all records and terms & conditions and I am fully satisfied with them. In case of any objection, I shall not approach any court or governmental authority. I am fully responsible for any legal proceedings.</p>
+        <p className="mb-4"><strong className="font-bold">NOTE:</strong> I have bought this built up/plot from BME Real Estate & Marketing through the concerned agency. I have thoroughly checked all records and terms & conditions and I am fully satisfied with them. In case of any objection, I shall not approach any court or governmental authority. I am fully responsible for any legal proceedings.</p>
       </div>
 
-      {/* Signatures */}
-      <div className="mt-6 grid grid-cols-3 gap-4 z-10 relative">
+      {/* Signatures with more spacing */}
+      <div className="mt-8 grid grid-cols-3 gap-4 z-10 relative">
         <div className="border-t pt-2 text-center">
           <p className="text-sm font-medium">Client's Signature & Thumb Impression</p>
         </div>
@@ -185,7 +186,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         </div>
       </div>
       
-      {/* Footer */}
+      {/* Footer with fixed information */}
       <div className="mt-8 text-center z-10 relative">
         <p className="text-xs text-gray-500">BISMILLAH BME REAL ESTATE & MARKETING</p>
         <p className="text-xs text-gray-500">

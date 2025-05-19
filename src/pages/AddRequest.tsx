@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -109,7 +108,7 @@ const AddRequest = () => {
   const handleSelectChange = (name: string, value: string) => {
     setFormData({
       ...formData,
-      [name]: name === "rooms" || name === "familyMembers" ? parseInt(value) : value,
+      [name]: name === "rooms" ? parseInt(value) : value,
     });
   };
 
@@ -198,8 +197,8 @@ const AddRequest = () => {
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="RENT">RENT</SelectItem>
-                      <SelectItem value="PURCHASE">PURCHASE</SelectItem>
+                      <SelectItem value="RENT">FOR RENT</SelectItem>
+                      <SelectItem value="PURCHASE">FOR SALE</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -225,22 +224,15 @@ const AddRequest = () => {
                 
                 <div className="space-y-2">
                   <Label htmlFor="familyMembers">Number of Family Members</Label>
-                  <Select 
-                    value={formData.familyMembers?.toString()} 
-                    onValueChange={(value) => handleSelectChange("familyMembers", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select family members" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1</SelectItem>
-                      <SelectItem value="2">2</SelectItem>
-                      <SelectItem value="3">3</SelectItem>
-                      <SelectItem value="4">4</SelectItem>
-                      <SelectItem value="5">5</SelectItem>
-                      <SelectItem value="6">6+</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="familyMembers"
+                    name="familyMembers"
+                    type="number"
+                    value={formData.familyMembers}
+                    onChange={handleInputChange}
+                    placeholder="Enter number of family members"
+                    min="1"
+                  />
                 </div>
                 
                 <div className="space-y-2">
