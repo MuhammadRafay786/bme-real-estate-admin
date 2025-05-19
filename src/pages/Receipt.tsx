@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ const Receipt = () => {
   const navigate = useNavigate();
   const [customerRequests, setCustomerRequests] = useState<CustomerRequest[]>([]);
   const [request, setRequest] = useState<CustomerRequest | null>(null);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const receiptRef = useRef<HTMLDivElement>(null);
   
   // Create form for editable receipt
   const form = useForm({
@@ -140,24 +142,33 @@ const Receipt = () => {
   };
   
   const handleDownload = async () => {
-    const receiptElement = document.getElementById('receipt-template');
-    if (!receiptElement) {
+    if (!receiptRef.current) {
       toast.error("Receipt template not found");
       return;
     }
     
     try {
+      setIsGeneratingPdf(true);
       toast.info("Generating PDF, please wait...");
       
-      // First set styles for better PDF generation
-      const originalStyles = receiptElement.style.cssText;
-      receiptElement.style.width = "210mm"; // A4 width
-      receiptElement.style.height = "auto";
-      receiptElement.style.padding = "10mm";
-      receiptElement.style.background = "white";
+      // Create a temporary div with controlled dimensions for PDF generation
+      const tempDiv = document.createElement('div');
+      tempDiv.style.position = 'absolute';
+      tempDiv.style.left = '-9999px';
+      tempDiv.style.top = '-9999px';
+      tempDiv.style.width = '210mm'; // A4 width
+      tempDiv.style.height = 'auto';
+      tempDiv.style.backgroundColor = 'white';
+      tempDiv.style.padding = '10mm';
+      tempDiv.style.zIndex = '-9999';
+      
+      // Clone the receipt content into the temporary div
+      const receiptContent = receiptRef.current.cloneNode(true) as HTMLElement;
+      tempDiv.appendChild(receiptContent);
+      document.body.appendChild(tempDiv);
       
       // Generate canvas with higher quality settings
-      const canvas = await html2canvas(receiptElement, {
+      const canvas = await html2canvas(tempDiv, {
         scale: 3, // Higher scale for better quality
         logging: false,
         useCORS: true,
@@ -165,8 +176,8 @@ const Receipt = () => {
         backgroundColor: "#ffffff"
       });
       
-      // Restore original styles
-      receiptElement.style.cssText = originalStyles;
+      // Remove the temporary div when done
+      document.body.removeChild(tempDiv);
       
       const imgData = canvas.toDataURL('image/jpeg', 1.0);
       
@@ -183,6 +194,7 @@ const Receipt = () => {
         format: 'a4'
       });
       
+      // Add first page
       pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
       
@@ -194,11 +206,13 @@ const Receipt = () => {
         heightLeft -= pageHeight;
       }
       
+      // Save the PDF
       pdf.save(`receipt_${receiptNumber}.pdf`);
-      
+      setIsGeneratingPdf(false);
       toast.success("Receipt downloaded successfully!");
     } catch (error) {
       console.error("Error generating PDF:", error);
+      setIsGeneratingPdf(false);
       toast.error("Failed to generate PDF. Please try again.");
     }
   };
@@ -213,20 +227,21 @@ const Receipt = () => {
               <p className="text-gray-500">Customer: {form.getValues("clientName") || "New Receipt"}</p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={handlePrint}>
+              <Button variant="outline" onClick={handlePrint} disabled={isGeneratingPdf}>
                 <Printer className="mr-2 h-4 w-4" /> Print
               </Button>
-              <Button onClick={handleDownload}>
-                <Download className="mr-2 h-4 w-4" /> Download PDF
+              <Button onClick={handleDownload} disabled={isGeneratingPdf}>
+                <Download className="mr-2 h-4 w-4" /> 
+                {isGeneratingPdf ? "Generating..." : "Download PDF"}
               </Button>
-              <Button onClick={handleSave} className="bg-bme-green text-white">
+              <Button onClick={handleSave} className="bg-bme-green text-white" disabled={isGeneratingPdf}>
                 <Save className="mr-2 h-4 w-4" /> Save Receipt
               </Button>
             </div>
           </div>
         </Card>
         
-        <div className="bg-white shadow-lg p-6" id="receipt-template">
+        <div className="bg-white shadow-lg p-6" id="receipt-template" ref={receiptRef}>
           {request ? (
             <ReceiptTemplate 
               request={request} 

@@ -45,8 +45,8 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         <div className="absolute inset-0" style={{ 
           backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
           backgroundRepeat: 'repeat', 
-          backgroundSize: '80px', // Smaller size for more density
-          opacity: 0.06
+          backgroundSize: '60px', // Smaller size for more density
+          opacity: 0.08
         }}></div>
       </div>
       
@@ -55,20 +55,42 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         <div className="absolute inset-0" style={{
           background: `repeating-linear-gradient(
             45deg,
-            rgba(0, 0, 0, 0.01),
-            rgba(0, 0, 0, 0.01) 10px,
+            rgba(0, 0, 0, 0.02),
             rgba(0, 0, 0, 0.02) 10px,
-            rgba(0, 0, 0, 0.02) 20px
+            rgba(0, 0, 0, 0.04) 10px,
+            rgba(0, 0, 0, 0.04) 20px
           )`
         }}></div>
       </div>
       
-      {/* Extra watermark in center */}
+      {/* Multiple Logo watermarks scattered throughout */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(9)].map((_, i) => (
+          <div 
+            key={i} 
+            className="absolute"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              transform: `rotate(${Math.random() * 45 - 22.5}deg)`,
+              zIndex: 1
+            }}
+          >
+            <img 
+              src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+              alt="BME Logo" 
+              className="h-16 opacity-[0.04]"
+            />
+          </div>
+        ))}
+      </div>
+      
+      {/* Extra central watermark */}
       <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
         <img 
           src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
           alt="BME Logo" 
-          className="h-64 opacity-[0.04] rotate-12"
+          className="h-64 opacity-[0.06] rotate-12"
         />
       </div>
       

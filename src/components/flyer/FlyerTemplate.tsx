@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Check } from "lucide-react";
 
 interface FlyerTemplateProps {
   headline: string;
@@ -10,6 +11,8 @@ interface FlyerTemplateProps {
   theme: string;
   cta: string;
   propertyType: "RENT" | "PURCHASE";
+  heroImage?: string;
+  galleryImages?: string[];
 }
 
 export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
@@ -20,7 +23,9 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
   features,
   theme,
   cta,
-  propertyType
+  propertyType,
+  heroImage = "/placeholder.svg",
+  galleryImages = ["/placeholder.svg", "/placeholder.svg", "/placeholder.svg"]
 }) => {
   const getThemeColors = (themeName: string) => {
     const themes = {
@@ -100,12 +105,34 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
         }}></div>
       </div>
       
+      {/* Multiple Logo watermarks scattered throughout */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        {[...Array(6)].map((_, i) => (
+          <div 
+            key={i} 
+            className="absolute"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              transform: `rotate(${Math.random() * 45 - 22.5}deg)`,
+              zIndex: 1
+            }}
+          >
+            <img 
+              src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+              alt="BME Logo" 
+              className="h-16 opacity-[0.04]"
+            />
+          </div>
+        ))}
+      </div>
+      
       {/* Large center logo watermark */}
       <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
         <img 
           src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
           alt="BME Logo" 
-          className="h-64 opacity-[0.04] rotate-12"
+          className="h-64 opacity-[0.05] rotate-12"
         />
       </div>
       
@@ -133,25 +160,53 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
         <h1 className="text-2xl md:text-3xl font-bold mt-4">{headline}</h1>
       </div>
       
-      {/* Image Section (Placeholder) */}
+      {/* Hero Image Section */}
       <div 
         className="h-56 md:h-72 relative flex items-center justify-center overflow-hidden"
-        style={{ 
-          backgroundColor: colors.accent,
-        }}
       >
         <img 
-          src="/placeholder.svg" 
-          alt="Property" 
-          className="opacity-30 max-h-full"
+          src={heroImage} 
+          alt="Property Hero" 
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            e.currentTarget.src = "/placeholder.svg";
+            e.currentTarget.className = "opacity-30 max-h-full";
+          }}
         />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <p className="text-gray-400 text-center">
-            Property image would appear here
-            <br />
-            <span className="text-sm">(Upload an image for your flyer)</span>
-          </p>
-        </div>
+        {heroImage === "/placeholder.svg" && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <p className="text-gray-400 text-center">
+              Property main image would appear here
+              <br />
+              <span className="text-sm">(Upload an image for your flyer)</span>
+            </p>
+          </div>
+        )}
+      </div>
+      
+      {/* Gallery Images */}
+      <div className="flex space-x-2 p-4 bg-white">
+        {galleryImages.map((src, i) => (
+          <div 
+            key={i} 
+            className="flex-1 h-24 overflow-hidden border-4 border-white drop-shadow-lg"
+          >
+            <img 
+              src={src} 
+              alt={`Gallery image ${i+1}`} 
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.src = "/placeholder.svg";
+                e.currentTarget.className = "opacity-30 w-full h-full";
+              }}
+            />
+            {src === "/placeholder.svg" && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <p className="text-gray-400 text-center text-xs">Gallery image</p>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
       
       {/* Details */}
@@ -186,10 +241,7 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {features.map((feature, index) => (
                 <li key={index} className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" style={{ color: colors.secondary }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 11 12 14 22 4"></polyline>
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                  </svg>
+                  <Check className="h-5 w-5 mr-2" style={{ color: colors.secondary }} />
                   {feature}
                 </li>
               ))}
