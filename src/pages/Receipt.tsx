@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -141,6 +140,7 @@ const Receipt = () => {
     toast.success("Receipt saved successfully!");
   };
   
+  // Improved PDF generation function
   const handleDownload = async () => {
     if (!receiptRef.current) {
       toast.error("Receipt template not found");
@@ -151,63 +151,67 @@ const Receipt = () => {
       setIsGeneratingPdf(true);
       toast.info("Generating PDF, please wait...");
       
-      // Create a temporary div with controlled dimensions for PDF generation
+      // Create a fixed-size container for better PDF output
+      const pdfWidth = 210; // A4 width in mm
+      const pdfHeight = 297; // A4 height in mm
+      
       const tempDiv = document.createElement('div');
       tempDiv.style.position = 'absolute';
       tempDiv.style.left = '-9999px';
-      tempDiv.style.top = '-9999px';
-      tempDiv.style.width = '210mm'; // A4 width
-      tempDiv.style.height = 'auto';
+      tempDiv.style.width = `${pdfWidth}mm`;
+      tempDiv.style.height = `${pdfHeight}mm`;
+      tempDiv.style.overflow = 'hidden';
       tempDiv.style.backgroundColor = 'white';
-      tempDiv.style.padding = '10mm';
-      tempDiv.style.zIndex = '-9999';
       
-      // Clone the receipt content into the temporary div
+      // Clone the receipt content
       const receiptContent = receiptRef.current.cloneNode(true) as HTMLElement;
+      
+      // Force all content to fit within A4 size
+      receiptContent.style.transform = 'scale(0.95)';
+      receiptContent.style.transformOrigin = 'top center';
+      receiptContent.style.width = '100%';
+      receiptContent.style.height = '100%';
+      receiptContent.style.overflow = 'hidden';
+      
       tempDiv.appendChild(receiptContent);
       document.body.appendChild(tempDiv);
       
-      // Generate canvas with higher quality settings
+      // Generate canvas with higher quality and proper sizing
       const canvas = await html2canvas(tempDiv, {
-        scale: 3, // Higher scale for better quality
-        logging: false,
+        scale: 2, // Higher scale for better quality
         useCORS: true,
         allowTaint: true,
-        backgroundColor: "#ffffff"
+        backgroundColor: "#ffffff",
+        windowWidth: tempDiv.scrollWidth,
+        windowHeight: tempDiv.scrollHeight,
       });
       
-      // Remove the temporary div when done
+      // Remove the temporary div
       document.body.removeChild(tempDiv);
       
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
-      
       // Create PDF with proper dimensions
-      const imgWidth = 210; // A4 width in mm
-      const pageHeight = 297; // A4 height in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
-      
       const pdf = new jsPDF({
-        orientation: 'portrait',
+        orientation: 'portrait', 
         unit: 'mm',
         format: 'a4'
       });
       
-      // Add first page
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+      const imgWidth = pdfWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
       
-      // Add new pages if needed for longer receipts
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
+      // Add the image to the PDF (no pagination needed)
+      pdf.addImage(
+        canvas.toDataURL('image/jpeg', 1.0), 
+        'JPEG', 
+        0, 
+        0, 
+        imgWidth, 
+        pdfHeight
+      );
       
       // Save the PDF
       pdf.save(`receipt_${receiptNumber}.pdf`);
+      
       setIsGeneratingPdf(false);
       toast.success("Receipt downloaded successfully!");
     } catch (error) {
@@ -267,7 +271,7 @@ const Receipt = () => {
                 <div className="flex justify-between items-center border-b pb-4 relative">
                   <div className="flex items-center gap-3">
                     <img 
-                      src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+                      src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
                       alt="BME Logo" 
                       className="h-16"
                     />

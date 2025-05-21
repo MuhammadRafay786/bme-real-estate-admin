@@ -39,33 +39,33 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
   const balanceAmount = totalAmount - (request.budget || 0);
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-8 shadow rounded relative">
-      {/* Enhanced Watermark Background Pattern Using the Pattern Image */}
+    <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative">
+      {/* Enhanced Watermark Background Pattern Using the Pattern Image - Made Stronger */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{ 
           backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`, 
           backgroundRepeat: 'repeat', 
-          backgroundSize: '150px', 
-          opacity: 0.08
+          backgroundSize: '120px', 
+          opacity: 0.1  // Increased opacity
         }}></div>
       </div>
       
-      {/* Diagonal watermarks */}
+      {/* Diagonal watermarks with stronger contrast */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{
           background: `repeating-linear-gradient(
             45deg,
-            rgba(0, 0, 0, 0.02),
-            rgba(0, 0, 0, 0.02) 10px,
-            rgba(0, 0, 0, 0.04) 10px,
-            rgba(0, 0, 0, 0.04) 20px
+            rgba(0, 0, 0, 0.03),
+            rgba(0, 0, 0, 0.03) 10px,
+            rgba(0, 0, 0, 0.05) 10px,
+            rgba(0, 0, 0, 0.05) 20px
           )`
         }}></div>
       </div>
       
-      {/* Multiple Logo watermarks scattered throughout */}
+      {/* Multiple Logo watermarks scattered throughout - Increased visibility */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(12)].map((_, i) => (
+        {[...Array(8)].map((_, i) => (
           <div 
             key={i} 
             className="absolute"
@@ -79,18 +79,18 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
             <img 
               src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
               alt="BME Logo" 
-              className="h-16 opacity-[0.04]"
+              className="h-16 opacity-[0.08]"  // Increased opacity
             />
           </div>
         ))}
       </div>
       
-      {/* Extra central watermark */}
+      {/* Extra central watermark - Made more visible */}
       <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
         <img 
           src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
           alt="BME Logo" 
-          className="h-64 opacity-[0.06] rotate-12"
+          className="h-72 opacity-[0.1] rotate-12"  // Increased size and opacity
         />
       </div>
       
@@ -124,123 +124,123 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         </div>
       </div>
 
-      {/* Client info */}
-      <div className="mt-6 space-y-3 z-10 relative">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Client info - Improved spacing and truncation handling */}
+      <div className="mt-4 space-y-2 z-10 relative">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Client's Name</label>
-            <p className="border p-2 rounded">{request.name}</p>
+            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={request.name}>{request.name}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Father's Name</label>
-            <p className="border p-2 rounded">{additionalData.fatherName}</p>
+            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.fatherName}>{additionalData.fatherName}</p>
           </div>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Contact</label>
-            <p className="border p-2 rounded">{request.mobile}</p>
+            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={request.mobile}>{request.mobile}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">NIC Number</label>
-            <p className="border p-2 rounded">{additionalData.nicNumber}</p>
+            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.nicNumber}>{additionalData.nicNumber}</p>
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Address</label>
-          <p className="border p-2 rounded h-12">{additionalData.address}</p>
+          <p className="border p-2 rounded text-sm h-10 overflow-y-auto" title={additionalData.address}>{additionalData.address}</p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Area</label>
-            <p className="border p-2 rounded">{additionalData.area}</p>
+            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.area}>{additionalData.area}</p>
           </div>
           <div>
             <div className="flex items-center mt-6">
               <input type="checkbox" checked={additionalData.isRental} readOnly />
-              <span className="ml-2">RENT</span>
+              <span className="ml-2 text-sm">RENT</span>
               
               <input type="checkbox" className="ml-4" checked={!additionalData.isRental} readOnly />
-              <span className="ml-2">PURCHASE</span>
+              <span className="ml-2 text-sm">PURCHASE</span>
             </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Plot No.</label>
-            <p className="border p-2 rounded">{additionalData.plotNo}</p>
+            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.plotNo}>{additionalData.plotNo}</p>
           </div>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Total Amount</label>
-            <p className="border p-2 rounded">₨{totalAmount.toLocaleString()}</p>
+            <p className="border p-2 rounded text-sm" title={totalAmount.toLocaleString()}>₨{totalAmount.toLocaleString()}</p>
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Details</label>
-          <p className="border p-2 rounded min-h-12">{additionalData.details}</p>
+          <p className="border p-2 rounded text-sm h-10 overflow-y-auto" title={additionalData.details}>{additionalData.details}</p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Received Amount</label>
-            <p className="border p-2 rounded font-bold">₨{(request.budget || 0).toLocaleString()}</p>
+            <p className="border p-2 rounded text-sm font-bold">₨{(request.budget || 0).toLocaleString()}</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-600">Balance</label>
-              <p className="border p-2 rounded">₨{balanceAmount.toLocaleString()}</p>
+              <p className="border p-2 rounded text-sm">₨{balanceAmount.toLocaleString()}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-600">{request.type === "RENT" ? "Monthly" : "Fixed"} Installment</label>
-              <p className="border p-2 rounded"></p>
+              <p className="border p-2 rounded text-sm"></p>
             </div>
           </div>
         </div>
         
         {request.familyMembers > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-600">Family Members</label>
-              <p className="border p-2 rounded">{request.familyMembers}</p>
+              <p className="border p-2 rounded text-sm">{request.familyMembers}</p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Note with clearer separation */}
-      <div className="mt-8 border-t pt-4 text-sm italic">
-        <p className="mb-4"><strong className="font-bold">NOTE:</strong> I have bought this built up/plot from BME Real Estate & Marketing through the concerned agency. I have thoroughly checked all records and terms & conditions and I am fully satisfied with them. In case of any objection, I shall not approach any court or governmental authority. I am fully responsible for any legal proceedings.</p>
+      {/* Note with clearer separation - Condensed */}
+      <div className="mt-4 border-t pt-3 text-xs italic">
+        <p><strong className="font-bold">NOTE:</strong> I have bought this built up/plot from BME Real Estate & Marketing through the concerned agency. I have thoroughly checked all records and terms & conditions and I am fully satisfied with them. In case of any objection, I shall not approach any court or governmental authority. I am fully responsible for any legal proceedings.</p>
       </div>
 
-      {/* Signatures with more spacing */}
-      <div className="mt-8 grid grid-cols-3 gap-4 z-10 relative">
+      {/* Signatures - Condensed spacing */}
+      <div className="mt-4 grid grid-cols-3 gap-4 z-10 relative">
         <div className="border-t pt-2 text-center">
-          <p className="text-sm font-medium">Client's Signature & Thumb Impression</p>
+          <p className="text-xs font-medium">Client's Signature & Thumb</p>
         </div>
         <div className="border-t pt-2 text-center">
-          <p className="text-sm font-medium">Witness Signature</p>
+          <p className="text-xs font-medium">Witness Signature</p>
         </div>
         <div className="border-t pt-2 text-center">
-          <p className="text-sm font-medium">Signature Agent</p>
+          <p className="text-xs font-medium">Signature Agent</p>
         </div>
       </div>
       
-      {/* Footer with fixed information */}
-      <div className="mt-8 text-center z-10 relative">
+      {/* Footer with fixed information - Condensed */}
+      <div className="mt-4 text-center z-10 relative">
         <p className="text-xs text-gray-500">BISMILLAH BME REAL ESTATE & MARKETING</p>
         <p className="text-xs text-gray-500">
           STREET # 20, ALLAHBAKSH GOTH, AHSANABAD, SECTOR 10, KARACHI
         </p>
-        <div className="flex justify-center gap-4 mt-1">
+        <div className="flex justify-center gap-2 mt-1">
           <p className="text-xs">Site office: RAMZAN LATARI GOTH</p>
           <p className="text-xs">Scheme 42 Hawkes Bay Town Karachi West</p>
         </div>
-        <div className="mt-2 pt-2 border-t">
+        <div className="mt-2 pt-1 border-t">
           <p className="text-xs font-medium">MUHAMMAD ADNAN | 03002729083 | 03343543510</p>
         </div>
       </div>

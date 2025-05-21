@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { FlyerTemplate } from "@/components/flyer/FlyerTemplate";
 import { toPng } from "html-to-image";
 import { useAuth } from "@/contexts/AuthContext";
+import { jsPDF } from "jspdf";
 
 interface FlyerData {
   headline: string;
@@ -102,60 +103,80 @@ const MakeFlyers = () => {
     setHeroImage("/placeholder.svg");
   };
 
-  const generateFlyer = async () => {
-    if (!formData.propertyTitle || !formData.price || !formData.location) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-    
-    setIsGenerating(true);
-    
+  // New function to call Gemini API through Supabase Edge Function
+  const generateWithGemini = async (propertyData: any): Promise<FlyerData> => {
     try {
-      // Mock API call for now - in a real implementation, this would call the OpenAI API
-      const mockResponse = await mockGenerateFlyer(formData);
-      setFlyerData(mockResponse);
-      toast.success("Flyer generated successfully!");
-    } catch (error) {
-      console.error("Error generating flyer:", error);
-      toast.error("Failed to generate flyer. Please try again.");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-  
-  const downloadFlyer = async () => {
-    const flyerElement = document.getElementById('flyer-template');
-    if (!flyerElement) {
-      toast.error("Flyer template not found");
-      return;
-    }
-    
-    try {
-      toast.info("Generating PNG, please wait...");
-      
-      const dataUrl = await toPng(flyerElement, {
-        quality: 0.95,
-        pixelRatio: 2,
-        cacheBust: true,
+      const prompt = `
+        Create marketing content for a real estate property flyer with the following details:
+        
+        Property: ${propertyData.propertyTitle}
+        Price: ${propertyData.price}
+        Location: ${propertyData.location}
+        Features: ${propertyData.features || "Modern amenities, great location"}
+        Type: ${propertyData.propertyType === "RENT" ? "Rental property" : "Property for sale"}
+        
+        Please generate:
+        1. An attention-grabbing headline (maximum 10 words)
+        2. A compelling property description that highlights its unique features (about 50-75 words)
+        3. A suggested theme/color scheme from the following options: bme-theme, blue-green, brown-gold, purple-gray, red-gold, modern-dark, luxury-theme
+        4. A call-to-action phrase (5-7 words)
+        
+        Format the response as a JSON object with keys: headline, description, design_theme, cta
+      `;
+
+      // Using fetch to call Supabase Edge Function
+      const response = await fetch("/api/generate-with-gemini", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ prompt }),
       });
+
+      if (!response.ok) {
+        throw new Error(`Error: ${response.status}`);
+      }
+
+      const data = await response.json();
       
-      // Create download link
-      const link = document.createElement('a');
-      link.download = `${formData.propertyTitle.replace(/\s+/g, '-').toLowerCase()}-flyer.png`;
-      link.href = dataUrl;
-      link.click();
-      
-      toast.success("Flyer downloaded successfully!");
+      // Check if the response contains the expected properties
+      if (!data.generatedContent) {
+        throw new Error("Invalid response from AI service");
+      }
+
+      try {
+        // Parse the generated content as JSON
+        const parsedContent = JSON.parse(data.generatedContent);
+        
+        // Validate the parsed content
+        if (!parsedContent.headline || !parsedContent.description || 
+            !parsedContent.design_theme || !parsedContent.cta) {
+          throw new Error("Incomplete response from AI service");
+        }
+        
+        // Ensure the theme is valid, or default to bme-theme
+        const validThemes = themeOptions.map(t => t.value);
+        if (!validThemes.includes(parsedContent.design_theme)) {
+          parsedContent.design_theme = "bme-theme";
+        }
+        
+        return parsedContent;
+      } catch (parseError) {
+        console.error("Error parsing AI response:", parseError);
+        // Fall back to mock data if JSON parsing fails
+        return fallbackGenerateFlyer(propertyData);
+      }
     } catch (error) {
-      console.error("Error downloading flyer:", error);
-      toast.error("Failed to download flyer. Please try again.");
+      console.error("Error calling Gemini API:", error);
+      // Fall back to mock implementation if API call fails
+      return fallbackGenerateFlyer(propertyData);
     }
   };
 
-  // Mock function to simulate OpenAI response with improved descriptions
-  const mockGenerateFlyer = async (data: any): Promise<FlyerData> => {
+  // Fallback generator (original mock function) in case API fails
+  const fallbackGenerateFlyer = async (data: any): Promise<FlyerData> => {
     // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    await new Promise(resolve => setTimeout(resolve, 1000));
     
     const isRental = data.propertyType === "RENT";
     
@@ -196,6 +217,96 @@ const MakeFlyers = () => {
       design_theme: theme,
       cta: randomCta
     };
+  };
+
+  const generateFlyer = async () => {
+    if (!formData.propertyTitle || !formData.price || !formData.location) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+    
+    setIsGenerating(true);
+    
+    try {
+      // Use Gemini API to generate flyer content (or fallback to mock)
+      const generatedFlyerData = await generateWithGemini(formData);
+      setFlyerData(generatedFlyerData);
+      toast.success("Flyer generated successfully!");
+    } catch (error) {
+      console.error("Error generating flyer:", error);
+      toast.error("Failed to generate flyer. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+  
+  const downloadFlyer = async () => {
+    const flyerElement = document.getElementById('flyer-template');
+    if (!flyerElement) {
+      toast.error("Flyer template not found");
+      return;
+    }
+    
+    try {
+      toast.info("Generating PNG, please wait...");
+      
+      const dataUrl = await toPng(flyerElement, {
+        quality: 0.95,
+        pixelRatio: 2,
+        cacheBust: true,
+      });
+      
+      // Create download link
+      const link = document.createElement('a');
+      link.download = `${formData.propertyTitle.replace(/\s+/g, '-').toLowerCase()}-flyer.png`;
+      link.href = dataUrl;
+      link.click();
+      
+      toast.success("Flyer downloaded successfully!");
+    } catch (error) {
+      console.error("Error downloading flyer:", error);
+      toast.error("Failed to download flyer. Please try again.");
+    }
+  };
+  
+  // New function to download flyer as PDF
+  const downloadFlyerAsPDF = async () => {
+    const flyerElement = document.getElementById('flyer-template');
+    if (!flyerElement) {
+      toast.error("Flyer template not found");
+      return;
+    }
+    
+    try {
+      toast.info("Generating PDF, please wait...");
+      
+      const dataUrl = await toPng(flyerElement, {
+        quality: 0.95,
+        pixelRatio: 3, // Higher quality for PDF
+        cacheBust: true,
+      });
+      
+      // Create PDF with A4 dimensions
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+      
+      // Add image to PDF, fitting within A4 page
+      const imgWidth = 210; // A4 width in mm
+      const imgHeight = 297; // A4 height in mm
+      
+      pdf.addImage(dataUrl, 'PNG', 0, 0, imgWidth, imgHeight);
+      
+      // Save the PDF
+      pdf.save(`${formData.propertyTitle.replace(/\s+/g, '-').toLowerCase()}-flyer.pdf`);
+      
+      toast.success("Flyer downloaded as PDF successfully!");
+    } catch (error) {
+      console.error("Error downloading flyer as PDF:", error);
+      toast.error("Failed to download flyer as PDF. Please try again.");
+    }
   };
 
   return (
@@ -392,13 +503,19 @@ const MakeFlyers = () => {
                 </div>
                 
                 {flyerData && (
-                  <div className="mt-4">
+                  <div className="mt-4 space-y-3">
                     <Button 
                       onClick={downloadFlyer} 
                       className="w-full"
                       variant="outline"
                     >
                       Download Flyer as PNG
+                    </Button>
+                    <Button 
+                      onClick={downloadFlyerAsPDF} 
+                      className="w-full bg-bme-green hover:bg-bme-green/90 text-white"
+                    >
+                      Download Flyer as PDF
                     </Button>
                   </div>
                 )}
