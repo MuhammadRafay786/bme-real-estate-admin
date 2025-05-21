@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { FlyerTemplate } from "@/components/flyer/FlyerTemplate";
 import { toPng } from "html-to-image";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface FlyerData {
   headline: string;
@@ -19,18 +20,33 @@ interface FlyerData {
   cta: string;
 }
 
+const themeOptions = [
+  { value: "bme-theme", label: "BME Corporate" },
+  { value: "blue-green", label: "Cool Blue & Green" },
+  { value: "brown-gold", label: "Warm Brown & Gold" },
+  { value: "purple-gray", label: "Purple & Gray" },
+  { value: "red-gold", label: "Red & Gold" },
+  { value: "modern-dark", label: "Modern Dark" },
+  { value: "luxury-theme", label: "Luxury Gold" },
+];
+
 const MakeFlyers = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  
   const [formData, setFormData] = useState({
     propertyTitle: "",
     price: "",
     location: "",
     features: "",
     propertyType: "RENT" as "RENT" | "PURCHASE",
+    theme: "bme-theme",
   });
   
   const [isGenerating, setIsGenerating] = useState(false);
   const [flyerData, setFlyerData] = useState<FlyerData | null>(null);
+  const [heroImage, setHeroImage] = useState<string>("/placeholder.svg");
+  const [galleryImages, setGalleryImages] = useState<string[]>(["/placeholder.svg", "/placeholder.svg", "/placeholder.svg"]);
   
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -47,6 +63,43 @@ const MakeFlyers = () => {
       ...formData,
       [name]: value,
     });
+  };
+  
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const imageData = reader.result as string;
+        if (type === "hero") {
+          setHeroImage(imageData);
+        } else {
+          // Find the first placeholder and replace it
+          const index = galleryImages.findIndex(img => img === "/placeholder.svg");
+          if (index !== -1) {
+            const newGalleryImages = [...galleryImages];
+            newGalleryImages[index] = imageData;
+            setGalleryImages(newGalleryImages);
+          } else {
+            // Replace the first image if no placeholders
+            const newGalleryImages = [...galleryImages];
+            newGalleryImages[0] = imageData;
+            setGalleryImages(newGalleryImages);
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearGalleryImage = (index: number) => {
+    const newGalleryImages = [...galleryImages];
+    newGalleryImages[index] = "/placeholder.svg";
+    setGalleryImages(newGalleryImages);
+  };
+
+  const clearHeroImage = () => {
+    setHeroImage("/placeholder.svg");
   };
 
   const generateFlyer = async () => {
@@ -99,21 +152,49 @@ const MakeFlyers = () => {
     }
   };
 
-  // Mock function to simulate OpenAI response
+  // Mock function to simulate OpenAI response with improved descriptions
   const mockGenerateFlyer = async (data: any): Promise<FlyerData> => {
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 1500));
     
     const isRental = data.propertyType === "RENT";
     
-    // Mock response based on input data
+    // More detailed and attractive mock descriptions based on property type
+    const descriptions = {
+      RENT: [
+        `Experience luxury living in this stunning ${data.propertyTitle.toLowerCase()} located in the heart of ${data.location}. Featuring ${data.features || "modern amenities"}, this property offers the perfect blend of comfort and style for your dream lifestyle.`,
+        `Make this beautiful ${data.propertyTitle.toLowerCase()} your next home. Situated in the prestigious area of ${data.location}, it offers ${data.features || "all modern conveniences"} for an exceptional living experience.`,
+        `Looking for premium comfort? This ${data.propertyTitle.toLowerCase()} in ${data.location} is your answer. With ${data.features || "fantastic features"}, you'll enjoy the perfect balance of luxury and convenience.`
+      ],
+      PURCHASE: [
+        `Invest in your future with this exceptional ${data.propertyTitle.toLowerCase()} in the prime location of ${data.location}. This property showcases ${data.features || "premium design and quality construction"} that will appreciate in value over time.`,
+        `Own this magnificent ${data.propertyTitle.toLowerCase()} in the highly sought-after ${data.location}. With ${data.features || "exceptional features and elegant design"}, this property is a testament to luxury living.`,
+        `This stunning ${data.propertyTitle.toLowerCase()} in ${data.location} offers the perfect opportunity to own your dream home. Featuring ${data.features || "high-end finishes and thoughtful design"} throughout.`
+      ]
+    };
+    
+    // Randomly select a description from the appropriate list
+    const descriptionList = descriptions[data.propertyType];
+    const randomDescription = descriptionList[Math.floor(Math.random() * descriptionList.length)];
+    
+    // Headline variations based on property type
+    const headlinePrefix = isRental ? "Luxury Rental:" : "Exclusive Property:";
+    
+    // More attractive CTA buttons
+    const ctaOptions = isRental 
+      ? ["Schedule Viewing Today", "Rent Now", "Book Your Visit"] 
+      : ["Own This Beauty", "Schedule a Showing", "Invest Today"];
+      
+    const randomCta = ctaOptions[Math.floor(Math.random() * ctaOptions.length)];
+    
+    // Use the selected theme or default to bme-theme
+    const theme = data.theme || "bme-theme";
+    
     return {
-      headline: isRental 
-        ? `Luxury ${data.propertyTitle} For Rent in ${data.location}`
-        : `Exclusive ${data.propertyTitle} For Sale in ${data.location}`,
-      description: `This stunning property offers everything you need for comfortable living. Located in the heart of ${data.location}, this ${data.propertyTitle.toLowerCase()} features ${data.features || "modern amenities and beautiful surroundings"}. Don't miss this opportunity to make it yours ${isRental ? "today" : "forever"}!`,
-      design_theme: isRental ? "blue-green" : "brown-gold",
-      cta: isRental ? "Rent Now" : "Buy Now"
+      headline: `${headlinePrefix} ${data.propertyTitle} in ${data.location}`,
+      description: randomDescription,
+      design_theme: theme,
+      cta: randomCta
     };
   };
 
@@ -184,20 +265,84 @@ const MakeFlyers = () => {
                   />
                 </div>
                 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="propertyType">Property Type</Label>
+                    <Select 
+                      value={formData.propertyType} 
+                      onValueChange={(value) => handleSelectChange("propertyType", value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="RENT">FOR RENT</SelectItem>
+                        <SelectItem value="PURCHASE">FOR SALE</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="theme">Design Theme</Label>
+                    <Select 
+                      value={formData.theme} 
+                      onValueChange={(value) => handleSelectChange("theme", value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select theme" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {themeOptions.map(theme => (
+                          <SelectItem key={theme.value} value={theme.value}>
+                            {theme.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
                 <div className="space-y-2">
-                  <Label htmlFor="propertyType">Property Type</Label>
-                  <Select 
-                    value={formData.propertyType} 
-                    onValueChange={(value) => handleSelectChange("propertyType", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="RENT">FOR RENT</SelectItem>
-                      <SelectItem value="PURCHASE">FOR SALE</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label>Hero Image</Label>
+                  <div className="flex items-center space-x-2">
+                    <div className="flex-grow">
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageUpload(e, "hero")}
+                      />
+                    </div>
+                    {heroImage !== "/placeholder.svg" && (
+                      <Button variant="outline" size="sm" onClick={clearHeroImage}>
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Gallery Images</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    {galleryImages.map((image, index) => (
+                      <div key={index} className="space-y-1">
+                        <div className="flex items-center space-x-2">
+                          <div className="flex-grow">
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleImageUpload(e, `gallery-${index}`)}
+                              size={10}
+                            />
+                          </div>
+                          {image !== "/placeholder.svg" && (
+                            <Button variant="outline" size="sm" onClick={() => clearGalleryImage(index)}>
+                              Clear
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 
                 <div className="pt-4">
@@ -234,6 +379,8 @@ const MakeFlyers = () => {
                         theme={flyerData.design_theme}
                         cta={flyerData.cta}
                         propertyType={formData.propertyType}
+                        heroImage={heroImage}
+                        galleryImages={galleryImages}
                       />
                     </div>
                   ) : (
