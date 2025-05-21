@@ -82,10 +82,10 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
         position: "relative"
       }}
     >
-      {/* Enhanced Watermark Background */}
+      {/* Enhanced Watermark Background using the pattern image */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute inset-0" style={{ 
-          backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
+          backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`, 
           backgroundRepeat: 'repeat', 
           backgroundSize: '100px',
           opacity: 0.08
@@ -119,7 +119,7 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
             }}
           >
             <img 
-              src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+              src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
               alt="BME Logo" 
               className="h-16 opacity-[0.04]"
             />
@@ -130,7 +130,7 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
       {/* Large center logo watermark */}
       <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
         <img 
-          src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+          src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
           alt="BME Logo" 
           className="h-64 opacity-[0.05] rotate-12"
         />
@@ -143,7 +143,7 @@ export const FlyerTemplate: React.FC<FlyerTemplateProps> = ({
       >
         <div className="flex justify-between items-center">
           <img 
-            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+            src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
             alt="BME Logo" 
             className="h-16"
           />

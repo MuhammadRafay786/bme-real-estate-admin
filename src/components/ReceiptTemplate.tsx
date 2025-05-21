@@ -40,12 +40,12 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-8 shadow rounded relative">
-      {/* Dense Watermark Background Pattern */}
+      {/* Enhanced Watermark Background Pattern Using the Pattern Image */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{ 
-          backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
+          backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`, 
           backgroundRepeat: 'repeat', 
-          backgroundSize: '60px', // Smaller size for more density
+          backgroundSize: '150px', 
           opacity: 0.08
         }}></div>
       </div>
@@ -65,7 +65,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
       
       {/* Multiple Logo watermarks scattered throughout */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(9)].map((_, i) => (
+        {[...Array(12)].map((_, i) => (
           <div 
             key={i} 
             className="absolute"
@@ -77,7 +77,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
             }}
           >
             <img 
-              src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+              src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
               alt="BME Logo" 
               className="h-16 opacity-[0.04]"
             />
@@ -88,7 +88,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
       {/* Extra central watermark */}
       <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
         <img 
-          src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+          src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
           alt="BME Logo" 
           className="h-64 opacity-[0.06] rotate-12"
         />
@@ -98,7 +98,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
       <div className="flex justify-between items-center border-b pb-4 relative z-10">
         <div className="flex items-center gap-3">
           <img 
-            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+            src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
             alt="BME Logo" 
             className="h-16"
           />

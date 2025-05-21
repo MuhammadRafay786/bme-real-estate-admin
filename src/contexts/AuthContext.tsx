@@ -9,10 +9,10 @@ interface AuthContextType {
   logout: () => void;
 }
 
-// For demo purposes, we'll use a hardcoded admin user
+// Updated credentials
 const ADMIN_USER = {
   email: "admin@bme.com",
-  password: "admin123"
+  password: "bmerealestate"
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);

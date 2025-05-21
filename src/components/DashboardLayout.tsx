@@ -21,21 +21,43 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
 
   return (
     <div className="min-h-screen flex relative">
-      {/* Watermark Background - Create a pattern with multiple logos */}
+      {/* Enhanced Watermark Background - Using the repeating logo pattern */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute inset-0" style={{ 
-          backgroundImage: `url('/lovable-uploads/4c634194-92d0-4110-a291-a12664cdc9f4.png')`, 
+          backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`, 
           backgroundRepeat: 'repeat', 
           backgroundSize: '200px',
           opacity: 0.05
         }}></div>
       </div>
       
+      {/* Multiple Logo watermarks scattered throughout */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        {[...Array(8)].map((_, i) => (
+          <div 
+            key={i} 
+            className="absolute"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              transform: `rotate(${Math.random() * 45 - 22.5}deg)`,
+              zIndex: 1
+            }}
+          >
+            <img 
+              src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
+              alt="BME Logo" 
+              className="h-24 opacity-[0.04]"
+            />
+          </div>
+        ))}
+      </div>
+      
       {/* Fixed Sidebar */}
       <div className="bg-bme-green text-white w-64 fixed h-screen p-4 overflow-y-auto z-10">
         <div className="flex items-center justify-center mb-8 mt-4">
           <img 
-            src="/lovable-uploads/5203b27f-e93d-4590-b059-57ba21d9ace6.png" 
+            src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
             alt="BME Logo" 
             className="h-16"
           />

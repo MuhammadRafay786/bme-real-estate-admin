@@ -35,12 +35,24 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <div className="max-w-md w-full">
+      {/* Logo watermark background */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute inset-0" style={{ 
+          backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`, 
+          backgroundRepeat: 'repeat', 
+          backgroundSize: '200px',
+          opacity: 0.07
+        }}></div>
+      </div>
+      
+      <div className="max-w-md w-full relative z-10">
         <div className="mb-8 text-center">
           <div className="flex justify-center mb-4">
-            <div className="bg-bme-green text-white rounded-full h-16 w-16 flex items-center justify-center">
-              <span className="text-xl font-bold">BME</span>
-            </div>
+            <img 
+              src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
+              alt="BME Logo" 
+              className="h-24"
+            />
           </div>
           <h1 className="text-2xl font-bold text-bme-green">BISMILLAH BME</h1>
           <p className="text-gray-600">REAL ESTATE & MARKETING</p>
@@ -83,14 +95,6 @@ const Login = () => {
               >
                 {isLoading ? "Logging in..." : "Login"}
               </Button>
-              
-              <div className="text-center mt-4">
-                <p className="text-sm text-gray-500">
-                  For demo purposes use: <br />
-                  email: admin@bme.com <br />
-                  password: admin123
-                </p>
-              </div>
             </form>
           </CardContent>
         </Card>
