@@ -14,8 +14,8 @@ import FinanceCards from "@/components/finance/FinanceCards";
 import ChartsTab from "@/components/finance/ChartsTab";
 import ExpenseTable from "@/components/finance/ExpenseTable";
 import IncomeTable from "@/components/finance/IncomeTable";
-import AddIncomeDialog from "@/components/finance/AddIncomeDialog";
-import AddExpenseDialog from "@/components/finance/AddExpenseDialog";
+import AddIncomeDialog, { AddIncomeFormData } from "@/components/finance/AddIncomeDialog";
+import AddExpenseDialog, { AddExpenseFormData } from "@/components/finance/AddExpenseDialog";
 
 const Finance = () => {
   const {
@@ -37,20 +37,19 @@ const Finance = () => {
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
-  // New expense form state with proper typing
-  const [newExpense, setNewExpense] = useState<Partial<DailyExpense>>({
+  // Update form states to use the correct interface types
+  const [newExpense, setNewExpense] = useState<AddExpenseFormData>({
     date: selectedDate,
     amount: 0,
     description: "",
     category: "OTHER"
   });
 
-  // New income form state with proper typing
-  const [newIncome, setNewIncome] = useState<Partial<FinanceRecord>>({
+  // Update form states to use the correct interface types
+  const [newIncome, setNewIncome] = useState<AddIncomeFormData>({
     date: selectedDate,
     amount: 0,
     description: "",
-    type: "INCOME",
     category: "OTHER"
   });
   
@@ -113,7 +112,6 @@ const Finance = () => {
       date: selectedDate,
       amount: 0,
       description: "",
-      type: "INCOME",
       category: "OTHER"
     });
   };
@@ -146,16 +144,16 @@ const Finance = () => {
         <TabsContent value="daily" className="space-y-4">
           <ChartsTab 
             activeValue="daily" 
-            dailyData={dailyData as DailyChartDataType[]} 
-            categoryData={categoryData as CategoryChartDataType[]} 
+            dailyData={dailyData} 
+            categoryData={categoryData} 
           />
         </TabsContent>
         
         <TabsContent value="category" className="space-y-4">
           <ChartsTab 
             activeValue="category" 
-            dailyData={dailyData as DailyChartDataType[]} 
-            categoryData={categoryData as CategoryChartDataType[]} 
+            dailyData={dailyData} 
+            categoryData={categoryData} 
           />
         </TabsContent>
 
@@ -170,7 +168,7 @@ const Finance = () => {
         isOpen={isAddIncomeOpen}
         onOpenChange={setIsAddIncomeOpen}
         formData={newIncome}
-        onFormChange={(data: Partial<FinanceRecord>) => setNewIncome({...newIncome, ...data})}
+        onFormChange={(data: Partial<AddIncomeFormData>) => setNewIncome({...newIncome, ...data})}
         onSubmit={handleAddIncome}
       />
 
@@ -178,7 +176,7 @@ const Finance = () => {
         isOpen={isAddExpenseOpen}
         onOpenChange={setIsAddExpenseOpen}
         formData={newExpense}
-        onFormChange={(data: Partial<DailyExpense>) => setNewExpense({...newExpense, ...data})}
+        onFormChange={(data: Partial<AddExpenseFormData>) => setNewExpense({...newExpense, ...data})}
         onSubmit={handleAddExpense}
       />
     </DashboardLayout>

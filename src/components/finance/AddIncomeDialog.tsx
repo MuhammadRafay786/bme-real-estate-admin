@@ -23,8 +23,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 
-interface AddIncomeFormData {
-  date: Date | undefined;
+// Update the interface to make date optional
+export interface AddIncomeFormData {
+  date?: Date;
   amount: number;
   description: string;
   category: string;
