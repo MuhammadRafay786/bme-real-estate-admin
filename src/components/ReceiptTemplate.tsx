@@ -1,6 +1,8 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { CustomerRequest } from "@/models/types";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 interface ReceiptTemplateProps {
   request: CustomerRequest;
@@ -17,6 +19,8 @@ interface ReceiptTemplateProps {
     plotNo?: string;
     isRental?: boolean;
   };
+  editable?: boolean;
+  onFieldChange?: (field: string, value: any) => void;
 }
 
 const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
@@ -33,10 +37,52 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     nicNumber: "",
     plotNo: "",
     isRental: true
-  }
+  },
+  editable = false,
+  onFieldChange = () => {}
 }) => {
   const totalAmount = additionalData.totalAmount > 0 ? additionalData.totalAmount : request.budget * 2;
   const balanceAmount = totalAmount - (request.budget || 0);
+
+  // Helper function for editable fields
+  const EditableField = ({ 
+    value, 
+    onChange, 
+    field, 
+    type = "text",
+    className = "",
+    multiline = false,
+    readOnly = false
+  }) => {
+    if (!editable || readOnly) {
+      return (
+        <p className={`border p-2 rounded text-sm ${className}`} title={value}>
+          {type === "number" && !isNaN(Number(value)) ? Number(value).toLocaleString() : value}
+        </p>
+      );
+    }
+
+    if (multiline) {
+      return (
+        <Textarea
+          value={value}
+          onChange={(e) => onChange(field, e.target.value)}
+          className={`border p-2 rounded text-sm min-h-[40px] ${className}`}
+          placeholder={`Enter ${field}`}
+        />
+      );
+    }
+
+    return (
+      <Input
+        type={type}
+        value={type === "number" ? value : value}
+        onChange={(e) => onChange(field, type === "number" ? Number(e.target.value) : e.target.value)}
+        className={`p-2 rounded text-sm border-gray-300 h-8 ${className}`}
+        placeholder={`Enter ${field}`}
+      />
+    );
+  };
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative">
@@ -124,80 +170,161 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         </div>
       </div>
 
-      {/* Client info - Improved spacing and truncation handling */}
+      {/* Client info - Now with editable fields */}
       <div className="mt-4 space-y-2 z-10 relative">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Client's Name</label>
-            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={request.name}>{request.name}</p>
+            <EditableField 
+              value={request.name} 
+              onChange={(field, value) => onFieldChange("name", value)} 
+              field="client name"
+            />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Father's Name</label>
-            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.fatherName}>{additionalData.fatherName}</p>
+            <EditableField 
+              value={additionalData.fatherName || ""} 
+              onChange={(field, value) => onFieldChange("fatherName", value)} 
+              field="father's name"
+            />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Contact</label>
-            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={request.mobile}>{request.mobile}</p>
+            <EditableField 
+              value={request.mobile} 
+              onChange={(field, value) => onFieldChange("mobile", value)} 
+              field="contact"
+            />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">NIC Number</label>
-            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.nicNumber}>{additionalData.nicNumber}</p>
+            <EditableField 
+              value={additionalData.nicNumber || ""} 
+              onChange={(field, value) => onFieldChange("nicNumber", value)} 
+              field="NIC number"
+            />
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Address</label>
-          <p className="border p-2 rounded text-sm h-10 overflow-y-auto" title={additionalData.address}>{additionalData.address}</p>
+          <EditableField 
+            value={additionalData.address || ""} 
+            onChange={(field, value) => onFieldChange("address", value)} 
+            field="address"
+            multiline={true}
+            className="h-10 overflow-y-auto"
+          />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Area</label>
-            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.area}>{additionalData.area}</p>
+            <EditableField 
+              value={additionalData.area || ""} 
+              onChange={(field, value) => onFieldChange("area", value)} 
+              field="area"
+            />
           </div>
           <div>
             <div className="flex items-center mt-6">
-              <input type="checkbox" checked={additionalData.isRental} readOnly />
-              <span className="ml-2 text-sm">RENT</span>
-              
-              <input type="checkbox" className="ml-4" checked={!additionalData.isRental} readOnly />
-              <span className="ml-2 text-sm">PURCHASE</span>
+              {editable ? (
+                <>
+                  <input 
+                    type="checkbox" 
+                    id="rental"
+                    checked={additionalData.isRental}
+                    onChange={(e) => onFieldChange("isRental", e.target.checked)}
+                  />
+                  <span className="ml-2 text-sm">RENT</span>
+                  
+                  <input 
+                    type="checkbox" 
+                    className="ml-4" 
+                    id="purchase"
+                    checked={!additionalData.isRental}
+                    onChange={(e) => onFieldChange("isRental", !e.target.checked)}
+                  />
+                  <span className="ml-2 text-sm">PURCHASE</span>
+                </>
+              ) : (
+                <>
+                  <input type="checkbox" checked={additionalData.isRental} readOnly />
+                  <span className="ml-2 text-sm">RENT</span>
+                  
+                  <input type="checkbox" className="ml-4" checked={!additionalData.isRental} readOnly />
+                  <span className="ml-2 text-sm">PURCHASE</span>
+                </>
+              )}
             </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Plot No.</label>
-            <p className="border p-2 rounded text-sm truncate hover:text-clip hover:overflow-visible" title={additionalData.plotNo}>{additionalData.plotNo}</p>
+            <EditableField 
+              value={additionalData.plotNo || ""} 
+              onChange={(field, value) => onFieldChange("plotNo", value)} 
+              field="plot number"
+            />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Total Amount</label>
-            <p className="border p-2 rounded text-sm" title={totalAmount.toLocaleString()}>₨{totalAmount.toLocaleString()}</p>
+            <EditableField 
+              value={totalAmount} 
+              onChange={(field, value) => onFieldChange("totalAmount", value)} 
+              field="total amount"
+              type="number"
+              className="font-medium"
+            />
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Details</label>
-          <p className="border p-2 rounded text-sm h-10 overflow-y-auto" title={additionalData.details}>{additionalData.details}</p>
+          <EditableField 
+            value={additionalData.details || ""} 
+            onChange={(field, value) => onFieldChange("details", value)} 
+            field="details"
+            multiline={true}
+            className="h-10 overflow-y-auto"
+          />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Received Amount</label>
-            <p className="border p-2 rounded text-sm font-bold">₨{(request.budget || 0).toLocaleString()}</p>
+            <EditableField 
+              value={request.budget || 0} 
+              onChange={(field, value) => onFieldChange("budget", value)} 
+              field="received amount"
+              type="number"
+              className="font-bold"
+            />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-600">Balance</label>
-              <p className="border p-2 rounded text-sm">₨{balanceAmount.toLocaleString()}</p>
+              <EditableField 
+                value={balanceAmount} 
+                field="balance"
+                type="number"
+                readOnly={true}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-600">{request.type === "RENT" ? "Monthly" : "Fixed"} Installment</label>
-              <p className="border p-2 rounded text-sm"></p>
+              <EditableField 
+                value={additionalData.monthlyInstallment || 0} 
+                onChange={(field, value) => onFieldChange("monthlyInstallment", value)} 
+                field="installment"
+                type="number"
+              />
             </div>
           </div>
         </div>
@@ -206,7 +333,12 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-600">Family Members</label>
-              <p className="border p-2 rounded text-sm">{request.familyMembers}</p>
+              <EditableField 
+                value={request.familyMembers} 
+                onChange={(field, value) => onFieldChange("familyMembers", value)} 
+                field="family members"
+                type="number"
+              />
             </div>
           </div>
         )}
