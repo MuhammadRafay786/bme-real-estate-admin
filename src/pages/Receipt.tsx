@@ -71,6 +71,7 @@ const Receipt = () => {
               totalAmount: currentRequest.budget * 2,
               details: currentRequest.details || "",
               isRental: currentRequest.type === "RENT",
+              monthlyInstallment: 0
             });
           } else {
             toast.error("Receipt not found");
@@ -91,7 +92,7 @@ const Receipt = () => {
             area: "",
             details: "",
             source: "OFFICE",
-            status: "ACTIVE", // Changed from "PENDING" to "ACTIVE" to match Status type
+            status: "ACTIVE", 
             createdAt: new Date(),
             updatedAt: new Date(),
             familyMembers: 1,
@@ -133,7 +134,9 @@ const Receipt = () => {
 
   // Handle print
   const handlePrint = () => {
+    prepareForPrintOrDownload();
     window.print();
+    resetAfterPrintOrDownload();
   };
   
   // Handle save
@@ -159,12 +162,50 @@ const Receipt = () => {
       balance: receiptData.totalAmount - (editableRequest.budget || 0),
       details: receiptData.details,
       isRental: receiptData.isRental,
+      monthlyInstallment: receiptData.monthlyInstallment
     };
     
     receipts.push(newReceipt);
     localStorage.setItem('receipts', JSON.stringify(receipts));
     
     toast.success("Receipt saved successfully!");
+  };
+  
+  // Prepare DOM for printing or downloading
+  const prepareForPrintOrDownload = () => {
+    if (!receiptRef.current) return;
+    
+    // Find all input and textarea elements
+    const inputElements = receiptRef.current.querySelectorAll('input, textarea');
+    
+    // Store original styles and replace them with static content look
+    inputElements.forEach((input: HTMLInputElement | HTMLTextAreaElement) => {
+      // Save original appearance
+      input.dataset.originalBorder = input.style.border;
+      input.dataset.originalBackground = input.style.background;
+      input.dataset.originalBoxShadow = input.style.boxShadow;
+      
+      // Make inputs look like static text
+      input.style.border = 'none';
+      input.style.background = 'transparent';
+      input.style.boxShadow = 'none';
+    });
+  };
+  
+  // Reset DOM after printing or downloading
+  const resetAfterPrintOrDownload = () => {
+    if (!receiptRef.current) return;
+    
+    // Find all input and textarea elements
+    const inputElements = receiptRef.current.querySelectorAll('input, textarea');
+    
+    // Restore original styles
+    inputElements.forEach((input: HTMLInputElement | HTMLTextAreaElement) => {
+      // Restore original appearance
+      input.style.border = input.dataset.originalBorder || '';
+      input.style.background = input.dataset.originalBackground || '';
+      input.style.boxShadow = input.dataset.originalBoxShadow || '';
+    });
   };
   
   // Improved PDF generation function for A4 single page
@@ -177,6 +218,8 @@ const Receipt = () => {
     try {
       setIsGeneratingPdf(true);
       toast.info("Generating PDF, please wait...");
+      
+      prepareForPrintOrDownload();
       
       // Create a temporary clone for PDF generation with enhanced watermarks
       const tempDiv = document.createElement('div');
@@ -204,7 +247,7 @@ const Receipt = () => {
       watermarkDiv.style.display = 'flex';
       watermarkDiv.style.alignItems = 'center';
       watermarkDiv.style.justifyContent = 'center';
-      watermarkDiv.style.opacity = '0.1';
+      watermarkDiv.style.opacity = '0.15'; // Increased opacity for better visibility
       watermarkDiv.style.pointerEvents = 'none';
       watermarkDiv.style.zIndex = '1';
       
@@ -215,34 +258,50 @@ const Receipt = () => {
       bgPattern.style.backgroundImage = "url('/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png')";
       bgPattern.style.backgroundSize = '150px';
       bgPattern.style.backgroundRepeat = 'repeat';
-      bgPattern.style.opacity = '0.08';
+      bgPattern.style.opacity = '0.12'; // Increased opacity for better visibility
       
       // Add the watermarks
       watermarkDiv.appendChild(bgPattern);
       tempDiv.appendChild(watermarkDiv);
       tempDiv.appendChild(receiptContent);
       
+      // Convert all input fields to static text in the PDF
+      const inputFields = tempDiv.querySelectorAll('input, textarea');
+      inputFields.forEach((input: HTMLInputElement | HTMLTextAreaElement) => {
+        const value = input.value;
+        const parentElement = input.parentElement;
+        if (parentElement) {
+          // Create a span to replace the input
+          const span = document.createElement('span');
+          span.textContent = value;
+          span.style.fontSize = window.getComputedStyle(input).fontSize;
+          span.style.fontFamily = window.getComputedStyle(input).fontFamily;
+          span.style.fontWeight = window.getComputedStyle(input).fontWeight;
+          span.style.color = window.getComputedStyle(input).color;
+          span.style.padding = window.getComputedStyle(input).padding;
+          span.style.display = 'inline-block';
+          
+          // Replace the input with the span
+          parentElement.replaceChild(span, input);
+        }
+      });
+      
       // Generate canvas with higher quality
       const canvas = await html2canvas(tempDiv, {
-        scale: 2, // Higher scale for better quality
+        scale: 3, // Higher scale for better quality (increased from 2)
         useCORS: true,
         allowTaint: true,
         backgroundColor: "#ffffff",
         windowWidth: tempDiv.scrollWidth,
         windowHeight: tempDiv.scrollHeight,
         onclone: (document) => {
-          // Make text inputs look like regular text in the PDF
-          const inputs = document.querySelectorAll('input, textarea');
-          inputs.forEach((input: any) => {
-            if (input.style) {
-              input.style.border = 'none';
-              input.style.backgroundColor = 'transparent';
-              input.style.boxShadow = 'none';
-              if (input.value) {
-                // Set a fixed width based on content length to prevent overflow
-                const textLength = input.value.length;
-                input.style.width = Math.min(Math.max(textLength * 8, 30), 400) + 'px';
-              }
+          // Make sure checkbox states are correctly represented
+          const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+          checkboxes.forEach((checkbox: any) => {
+            if (checkbox.checked) {
+              checkbox.setAttribute('checked', 'checked');
+            } else {
+              checkbox.removeAttribute('checked');
             }
           });
         }
@@ -275,10 +334,12 @@ const Receipt = () => {
       // Save the PDF
       pdf.save(`receipt_${receiptNumber}.pdf`);
       
+      resetAfterPrintOrDownload();
       setIsGeneratingPdf(false);
       toast.success("Receipt downloaded successfully!");
     } catch (error) {
       console.error("Error generating PDF:", error);
+      resetAfterPrintOrDownload();
       setIsGeneratingPdf(false);
       toast.error("Failed to generate PDF. Please try again.");
     }
