@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,21 +35,21 @@ const Finance = () => {
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
-  // New expense form state
+  // New expense form state with proper typing
   const [newExpense, setNewExpense] = useState<Partial<DailyExpense>>({
     date: selectedDate,
     amount: 0,
     description: "",
-    category: "OTHER"
+    category: "OTHER" as "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER"
   });
 
-  // New income form state
+  // New income form state with proper typing
   const [newIncome, setNewIncome] = useState<Partial<FinanceRecord>>({
     date: selectedDate,
     amount: 0,
     description: "",
     type: "INCOME",
-    category: "OTHER"
+    category: "OTHER" as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT"
   });
   
   // Update form date when selected date changes
@@ -77,12 +76,12 @@ const Finance = () => {
     setIsAddExpenseOpen(false);
     toast.success("Expense added successfully");
     
-    // Reset form
+    // Reset form with proper typing
     setNewExpense({
       date: selectedDate,
       amount: 0,
       description: "",
-      category: "OTHER"
+      category: "OTHER" as "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER"
     });
   };
 
@@ -98,7 +97,7 @@ const Finance = () => {
       amount: Number(newIncome.amount),
       description: newIncome.description || "",
       type: "INCOME",
-      category: newIncome.category as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER",
+      category: newIncome.category as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT",
       paymentMethod: "CASH",
       createdAt: new Date()
     };
@@ -107,13 +106,13 @@ const Finance = () => {
     setIsAddIncomeOpen(false);
     toast.success("Income added successfully");
     
-    // Reset form
+    // Reset form with proper typing
     setNewIncome({
       date: selectedDate,
       amount: 0,
       description: "",
       type: "INCOME",
-      category: "OTHER"
+      category: "OTHER" as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT"
     });
   };
 
