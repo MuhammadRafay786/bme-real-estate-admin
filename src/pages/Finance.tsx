@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -40,7 +41,7 @@ const Finance = () => {
     date: selectedDate,
     amount: 0,
     description: "",
-    category: "OTHER" as "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER"
+    category: "OTHER"
   });
 
   // New income form state with proper typing
@@ -49,7 +50,7 @@ const Finance = () => {
     amount: 0,
     description: "",
     type: "INCOME",
-    category: "OTHER" as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT"
+    category: "OTHER"
   });
   
   // Update form date when selected date changes
@@ -81,7 +82,7 @@ const Finance = () => {
       date: selectedDate,
       amount: 0,
       description: "",
-      category: "OTHER" as "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER"
+      category: "OTHER"
     });
   };
 
@@ -112,7 +113,7 @@ const Finance = () => {
       amount: 0,
       description: "",
       type: "INCOME",
-      category: "OTHER" as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT"
+      category: "OTHER"
     });
   };
 
