@@ -14,16 +14,16 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-interface DailyChartDataType {
-  date: string;
-  income: number;
-  expense: number;
-}
-
-interface CategoryChartDataType {
+export interface DailyChartDataType {
   name: string;
   income: number;
   expense: number;
+  balance: number;
+}
+
+export interface CategoryChartDataType {
+  name: string;
+  value: number;
 }
 
 interface ChartsTabProps {
@@ -44,7 +44,7 @@ const ChartsTab: React.FC<ChartsTabProps> = ({ activeValue, dailyData, categoryD
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={dailyData}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
+                <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
@@ -84,8 +84,7 @@ const ChartsTab: React.FC<ChartsTabProps> = ({ activeValue, dailyData, categoryD
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="income" fill="#10b981" name="Income" />
-                <Bar dataKey="expense" fill="#ef4444" name="Expense" />
+                <Bar dataKey="value" fill="#10b981" name="Amount" />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DashboardLayout from "@/components/DashboardLayout";
 import { FinanceRecord, DailyExpense } from "@/models/types";
 import { useFinanceData } from "@/hooks/useFinanceData";
+import { DailyChartDataType, CategoryChartDataType } from "@/components/finance/ChartsTab";
 
 // Component imports
 import FinanceHeader from "@/components/finance/FinanceHeader";
@@ -145,16 +146,16 @@ const Finance = () => {
         <TabsContent value="daily" className="space-y-4">
           <ChartsTab 
             activeValue="daily" 
-            dailyData={dailyData} 
-            categoryData={categoryData} 
+            dailyData={dailyData as DailyChartDataType[]} 
+            categoryData={categoryData as CategoryChartDataType[]} 
           />
         </TabsContent>
         
         <TabsContent value="category" className="space-y-4">
           <ChartsTab 
             activeValue="category" 
-            dailyData={dailyData} 
-            categoryData={categoryData} 
+            dailyData={dailyData as DailyChartDataType[]} 
+            categoryData={categoryData as CategoryChartDataType[]} 
           />
         </TabsContent>
 
@@ -168,16 +169,16 @@ const Finance = () => {
       <AddIncomeDialog
         isOpen={isAddIncomeOpen}
         onOpenChange={setIsAddIncomeOpen}
-        formData={newIncome as any}
-        onFormChange={data => setNewIncome({...newIncome, ...data})}
+        formData={newIncome}
+        onFormChange={(data: Partial<FinanceRecord>) => setNewIncome({...newIncome, ...data})}
         onSubmit={handleAddIncome}
       />
 
       <AddExpenseDialog
         isOpen={isAddExpenseOpen}
         onOpenChange={setIsAddExpenseOpen}
-        formData={newExpense as any}
-        onFormChange={data => setNewExpense({...newExpense, ...data})}
+        formData={newExpense}
+        onFormChange={(data: Partial<DailyExpense>) => setNewExpense({...newExpense, ...data})}
         onSubmit={handleAddExpense}
       />
     </DashboardLayout>

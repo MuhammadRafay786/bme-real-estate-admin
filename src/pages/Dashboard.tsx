@@ -122,6 +122,13 @@ const Dashboard = () => {
     toast.success("Request updated successfully");
   };
   
+  const handleStatusChange = (id: number, status: Status) => {
+    setRequests(requests.map(req => 
+      req.id === id ? { ...req, status } as CustomerRequest : req
+    ));
+    toast.success(`Request status updated to ${status}`);
+  };
+  
   return (
     <DashboardLayout title="Customer Requests Dashboard">
       <div className="mb-6 flex flex-col md:flex-row gap-4">
@@ -164,6 +171,7 @@ const Dashboard = () => {
             request={request}
             onEdit={() => handleEdit(request)}
             onDelete={() => handleDelete(request.id)}
+            onStatusChange={handleStatusChange}
           />
         ))}
       </div>

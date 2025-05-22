@@ -1,19 +1,7 @@
-
 import { useState, useEffect } from "react";
 import { addDays, startOfDay, endOfDay, format } from "date-fns";
 import { FinanceRecord, DailyExpense } from "@/models/types";
-
-type ChartDataItem = {
-  name: string;
-  income: number;
-  expense: number;
-  balance: number;
-};
-
-type CategoryChartItem = {
-  name: string;
-  value: number;
-};
+import { DailyChartDataType, CategoryChartDataType } from "@/components/finance/ChartsTab";
 
 // Sample finance records for demonstration
 const sampleRecords: FinanceRecord[] = [
@@ -113,12 +101,12 @@ export const useFinanceData = () => {
   const netBalance = totalIncome - totalExpense;
   
   // Prepare data for charts
-  const [dailyData, setDailyData] = useState<ChartDataItem[]>([]);
-  const [categoryData, setCategoryData] = useState<CategoryChartItem[]>([]);
+  const [dailyData, setDailyData] = useState<DailyChartDataType[]>([]);
+  const [categoryData, setCategoryData] = useState<CategoryChartDataType[]>([]);
   
   useEffect(() => {
     // Generate daily chart data for the past week
-    const dailyChartData: ChartDataItem[] = [];
+    const dailyChartData: DailyChartDataType[] = [];
     for (let i = -6; i <= 0; i++) {
       const day = addDays(new Date(), i);
       const dayStart = startOfDay(day);
