@@ -10,11 +10,12 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { CustomerRequest } from "@/models/types";
 import ReceiptTemplate from "@/components/ReceiptTemplate";
+import { supabase } from "@/integrations/supabase/client";
 
 const Receipt = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [customerRequests, setCustomerRequests] = useState<CustomerRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const [request, setRequest] = useState<CustomerRequest | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
@@ -46,66 +47,86 @@ const Receipt = () => {
   // Generate a receipt number
   const [receiptNumber, setReceiptNumber] = useState(getReceiptNumber());
   
-  // Load requests from localStorage
+  // Load request from Supabase
   useEffect(() => {
-    const storedRequests = localStorage.getItem('customerRequests');
-    if (storedRequests) {
+    async function fetchRequest() {
+      if (!id) {
+        // Create a new empty request object if no ID is provided (new receipt)
+        const emptyRequest: CustomerRequest = {
+          id: "",
+          name: "",
+          mobile: "",
+          email: "",
+          type: "RENT",
+          bedrooms: 0,
+          rooms: 0,
+          budget: 0,
+          location: "",
+          area: "",
+          details: "",
+          source: "OFFICE",
+          status: "PENDING", 
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          familyMembers: 1,
+          purpose: "LIVING",
+          notes: ""
+        };
+        setRequest(emptyRequest);
+        setEditableRequest({...emptyRequest});
+        return;
+      }
+
+      setIsLoading(true);
+      
       try {
-        const parsedRequests = JSON.parse(storedRequests);
-        // Convert string dates back to Date objects
-        const formattedRequests = parsedRequests.map((req: any) => ({
-          ...req,
-          createdAt: new Date(req.createdAt),
-          updatedAt: new Date(req.updatedAt)
-        }));
-        setCustomerRequests(formattedRequests);
+        const { data, error } = await supabase
+          .from('customer_requests')
+          .select('*')
+          .eq('id', id)
+          .single();
         
-        // Find the current request if id exists
-        if (id) {
-          const currentRequest = formattedRequests.find((req: CustomerRequest) => req.id.toString() === id);
-          if (currentRequest) {
-            setRequest(currentRequest);
-            setEditableRequest({...currentRequest});
-            setReceiptData({
-              ...receiptData,
-              totalAmount: currentRequest.budget * 2,
-              details: currentRequest.details || "",
-              isRental: currentRequest.type === "RENT",
-              monthlyInstallment: 0
-            });
-          } else {
-            toast.error("Receipt not found");
-            navigate("/receipts");
-          }
-        } else {
-          // Create a new empty request object if no ID is provided (new receipt)
-          const emptyRequest: CustomerRequest = {
-            id: Math.floor(Math.random() * 10000),
-            name: "",
-            mobile: "",
-            email: "",
-            type: "RENT",
-            bedrooms: 0,
-            rooms: 0,
-            budget: 0,
-            location: "",
-            area: "",
-            details: "",
-            source: "OFFICE",
-            status: "PENDING", 
-            createdAt: new Date(),
-            updatedAt: new Date(),
-            familyMembers: 1,
-            purpose: "LIVING",
-            notes: ""
+        if (error) throw error;
+        
+        if (data) {
+          const formattedRequest: CustomerRequest = {
+            id: data.id,
+            name: data.name,
+            mobile: data.mobile,
+            type: data.type as any,
+            rooms: data.rooms,
+            budget: data.budget,
+            familyMembers: data.family_members,
+            preferredLocation: data.preferred_location,
+            source: data.source as any,
+            status: data.status as any,
+            details: data.details,
+            createdAt: new Date(data.created_at),
+            updatedAt: new Date(data.updated_at)
           };
-          setRequest(emptyRequest);
-          setEditableRequest({...emptyRequest});
+          
+          setRequest(formattedRequest);
+          setEditableRequest({...formattedRequest});
+          setReceiptData({
+            ...receiptData,
+            totalAmount: formattedRequest.budget ? formattedRequest.budget * 2 : 0,
+            details: formattedRequest.details || "",
+            isRental: formattedRequest.type === "RENT",
+            monthlyInstallment: 0
+          });
+        } else {
+          toast.error("Receipt not found");
+          navigate("/receipts");
         }
-      } catch (error) {
-        console.error("Error parsing stored requests:", error);
+      } catch (error: any) {
+        toast.error(`Error loading request: ${error.message}`);
+        navigate("/receipts");
+      } finally {
+        setIsLoading(false);
       }
     }
+    
+    fetchRequest();
   }, [id, navigate]);
 
   // Handle field changes
@@ -133,35 +154,42 @@ const Receipt = () => {
   };
   
   // Handle save
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!editableRequest) return;
     
-    // Here we would save the receipt data to localStorage
-    const receipts = JSON.parse(localStorage.getItem('receipts') || '[]');
+    setIsLoading(true);
     
-    const newReceipt = {
-      id: Math.random().toString(36).substr(2, 9),
-      receiptNumber: receiptNumber,
-      date: new Date(),
-      clientName: editableRequest.name,
-      clientContact: editableRequest.mobile,
-      fatherName: receiptData.fatherName,
-      nicNumber: receiptData.nicNumber,
-      address: receiptData.address,
-      area: receiptData.area,
-      plotNo: receiptData.plotNo,
-      totalAmount: receiptData.totalAmount,
-      receivedAmount: editableRequest.budget,
-      balance: receiptData.totalAmount - (editableRequest.budget || 0),
-      details: receiptData.details,
-      isRental: receiptData.isRental,
-      monthlyInstallment: receiptData.monthlyInstallment
-    };
-    
-    receipts.push(newReceipt);
-    localStorage.setItem('receipts', JSON.stringify(receipts));
-    
-    toast.success("Receipt saved successfully!");
+    try {
+      // Insert into receipts table
+      const { data, error } = await supabase
+        .from('receipts')
+        .insert({
+          receipt_number: receiptNumber,
+          client_name: editableRequest.name,
+          client_contact: editableRequest.mobile,
+          father_name: receiptData.fatherName,
+          nic_number: receiptData.nicNumber,
+          address: receiptData.address,
+          area: receiptData.area,
+          plot_no: receiptData.plotNo,
+          total_amount: receiptData.totalAmount,
+          received_amount: editableRequest.budget || 0,
+          balance: receiptData.totalAmount - (editableRequest.budget || 0),
+          details: receiptData.details,
+          is_rental: receiptData.isRental,
+          monthly_rent: receiptData.monthlyInstallment,
+          request_id: editableRequest.id || null
+        })
+        .select();
+      
+      if (error) throw error;
+      
+      toast.success("Receipt saved successfully!");
+    } catch (error: any) {
+      toast.error(`Failed to save receipt: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   // Prepare DOM for printing or downloading
@@ -269,7 +297,7 @@ const Receipt = () => {
           span.textContent = value;
           span.style.fontSize = window.getComputedStyle(input).fontSize;
           span.style.fontFamily = window.getComputedStyle(input).fontFamily;
-          span.style.fontWeight = window.getComputedStyle(input).fontWeight;
+          span.style.fontWeight = 'bold'; // Make text bold for better visibility
           span.style.color = window.getComputedStyle(input).color;
           span.style.padding = window.getComputedStyle(input).padding;
           span.style.display = 'inline-block';
@@ -348,15 +376,15 @@ const Receipt = () => {
               <p className="text-gray-500">Customer: {editableRequest?.name || "New Receipt"}</p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={handlePrint} disabled={isGeneratingPdf}>
+              <Button variant="outline" onClick={handlePrint} disabled={isGeneratingPdf || isLoading}>
                 <Printer className="mr-2 h-4 w-4" /> Print
               </Button>
-              <Button onClick={handleDownload} disabled={isGeneratingPdf}>
+              <Button onClick={handleDownload} disabled={isGeneratingPdf || isLoading}>
                 <Download className="mr-2 h-4 w-4" /> 
                 {isGeneratingPdf ? "Generating..." : "Download PDF"}
               </Button>
-              <Button onClick={handleSave} className="bg-bme-green text-white" disabled={isGeneratingPdf}>
-                <Save className="mr-2 h-4 w-4" /> Save Receipt
+              <Button onClick={handleSave} className="bg-bme-green text-white" disabled={isGeneratingPdf || isLoading}>
+                <Save className="mr-2 h-4 w-4" /> {isLoading ? "Saving..." : "Save Receipt"}
               </Button>
             </div>
           </div>

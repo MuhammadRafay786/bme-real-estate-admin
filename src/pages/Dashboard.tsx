@@ -9,72 +9,60 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CustomerRequest, RequestType, Source, Status } from "@/models/types";
 import CustomerRequestCard from "@/components/CustomerRequestCard";
 import { toast } from "sonner";
-
-// Sample data for customer requests
-const initialRequests: CustomerRequest[] = [
-  {
-    id: 1,
-    name: "Ali Khan",
-    mobile: "0300-1234567",
-    type: "RENT",
-    rooms: 2,
-    details: "Looking for a 2 bedroom apartment in Bahria Town",
-    budget: 25000,
-    source: "WALK_IN",
-    status: "ACTIVE",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 2,
-    name: "Sara Ahmed",
-    mobile: "0312-9876543",
-    type: "PURCHASE",
-    rooms: 3,
-    details: "Wants to buy a house in DHA",
-    budget: 5000000,
-    source: "REFERRAL",
-    status: "ACTIVE",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 3,
-    name: "Hamza Ali",
-    mobile: "0333-1122334",
-    type: "SALE",
-    rooms: 4,
-    details: "Wants to sell his property in Gulberg",
-    budget: 7500000,
-    source: "WEBSITE",
-    status: "COMPLETED",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 4,
-    name: "Ayesha Khan",
-    mobile: "0321-5566778",
-    type: "RENT",
-    rooms: 1,
-    details: "Looking for a studio apartment in Johar Town",
-    budget: 15000,
-    source: "PHONE",
-    status: "RENTED",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
+import { supabase } from "@/integrations/supabase/client";
 
 const Dashboard = () => {
-  const [requests, setRequests] = useState<CustomerRequest[]>(initialRequests);
-  const [filteredRequests, setFilteredRequests] = useState<CustomerRequest[]>(initialRequests);
+  const [requests, setRequests] = useState<CustomerRequest[]>([]);
+  const [filteredRequests, setFilteredRequests] = useState<CustomerRequest[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterType, setFilterType] = useState<string>("all");
+  const [isLoading, setIsLoading] = useState(true);
   
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<CustomerRequest>>({});
+  
+  // Fetch customer requests from Supabase
+  useEffect(() => {
+    async function fetchRequests() {
+      setIsLoading(true);
+      
+      try {
+        const { data, error } = await supabase
+          .from('customer_requests')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (error) throw error;
+        
+        // Format the data to match our CustomerRequest type
+        const formattedRequests = data.map(item => ({
+          id: item.id,
+          name: item.name,
+          mobile: item.mobile,
+          type: item.type as RequestType,
+          rooms: item.rooms,
+          budget: item.budget,
+          familyMembers: item.family_members,
+          preferredLocation: item.preferred_location,
+          source: item.source as Source,
+          status: item.status as Status,
+          details: item.details,
+          createdAt: new Date(item.created_at),
+          updatedAt: new Date(item.updated_at)
+        }));
+        
+        setRequests(formattedRequests);
+        setFilteredRequests(formattedRequests);
+      } catch (error: any) {
+        toast.error(`Error loading requests: ${error.message}`);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    fetchRequests();
+  }, []);
   
   useEffect(() => {
     let result = requests;
@@ -106,27 +94,78 @@ const Dashboard = () => {
     setIsEditDialogOpen(true);
   };
   
-  const handleDelete = (id: number) => {
-    setRequests(requests.filter(req => req.id !== id));
-    toast.success("Request deleted successfully");
+  const handleDelete = async (id: string | number) => {
+    try {
+      const { error } = await supabase
+        .from('customer_requests')
+        .delete()
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      setRequests(requests.filter(req => req.id !== id));
+      toast.success("Request deleted successfully");
+    } catch (error: any) {
+      toast.error(`Failed to delete request: ${error.message}`);
+    }
   };
   
-  const handleUpdateRequest = () => {
+  const handleUpdateRequest = async () => {
     if (!editForm.id) return;
     
-    setRequests(requests.map(req => 
-      req.id === editForm.id ? { ...req, ...editForm } as CustomerRequest : req
-    ));
-    
-    setIsEditDialogOpen(false);
-    toast.success("Request updated successfully");
+    try {
+      const { error } = await supabase
+        .from('customer_requests')
+        .update({
+          name: editForm.name,
+          mobile: editForm.mobile,
+          type: editForm.type,
+          rooms: editForm.rooms,
+          budget: editForm.budget,
+          family_members: editForm.familyMembers,
+          preferred_location: editForm.preferredLocation,
+          source: editForm.source,
+          status: editForm.status,
+          details: editForm.details,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', editForm.id);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setRequests(requests.map(req => 
+        req.id === editForm.id ? { ...req, ...editForm, updatedAt: new Date() } : req
+      ));
+      
+      setIsEditDialogOpen(false);
+      toast.success("Request updated successfully");
+    } catch (error: any) {
+      toast.error(`Failed to update request: ${error.message}`);
+    }
   };
   
-  const handleStatusChange = (id: number, status: Status) => {
-    setRequests(requests.map(req => 
-      req.id === id ? { ...req, status } as CustomerRequest : req
-    ));
-    toast.success(`Request status updated to ${status}`);
+  const handleStatusChange = async (id: string | number, status: Status) => {
+    try {
+      const { error } = await supabase
+        .from('customer_requests')
+        .update({
+          status,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      // Update local state
+      setRequests(requests.map(req => 
+        req.id === id ? { ...req, status, updatedAt: new Date() } : req
+      ));
+      
+      toast.success(`Request status updated to ${status}`);
+    } catch (error: any) {
+      toast.error(`Failed to update status: ${error.message}`);
+    }
   };
   
   return (
@@ -164,19 +203,25 @@ const Dashboard = () => {
         </Select>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredRequests.map((request) => (
-          <CustomerRequestCard
-            key={request.id}
-            request={request}
-            onEdit={() => handleEdit(request)}
-            onDelete={() => handleDelete(request.id)}
-            onStatusChange={handleStatusChange}
-          />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="text-center py-10">
+          <p className="text-gray-500">Loading requests...</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredRequests.map((request) => (
+            <CustomerRequestCard
+              key={request.id}
+              request={request}
+              onEdit={() => handleEdit(request)}
+              onDelete={() => handleDelete(request.id)}
+              onStatusChange={handleStatusChange}
+            />
+          ))}
+        </div>
+      )}
       
-      {filteredRequests.length === 0 && (
+      {!isLoading && filteredRequests.length === 0 && (
         <div className="text-center py-10">
           <p className="text-gray-500">No requests found. Try changing your filters.</p>
         </div>

@@ -7,33 +7,55 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerRequest } from "@/models/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Receipts = () => {
   const navigate = useNavigate();
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRequestId, setSelectedRequestId] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(true);
   
-  // Load requests from localStorage only once on component mount
+  // Load requests from Supabase
   useEffect(() => {
-    const storedRequests = localStorage.getItem('customerRequests');
-    if (storedRequests) {
+    async function fetchRequests() {
+      setIsLoading(true);
+      
       try {
-        const parsedRequests = JSON.parse(storedRequests);
-        // Convert string dates back to Date objects
-        const formattedRequests = parsedRequests.map((req: any) => ({
-          ...req,
-          createdAt: new Date(req.createdAt),
-          updatedAt: new Date(req.updatedAt)
+        const { data, error } = await supabase
+          .from('customer_requests')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (error) throw error;
+        
+        // Format the data to match our CustomerRequest type
+        const formattedRequests = data.map(item => ({
+          id: item.id,
+          name: item.name,
+          mobile: item.mobile,
+          type: item.type as any,
+          rooms: item.rooms,
+          budget: item.budget,
+          familyMembers: item.family_members,
+          preferredLocation: item.preferred_location,
+          source: item.source as any,
+          status: item.status as any,
+          details: item.details,
+          createdAt: new Date(item.created_at),
+          updatedAt: new Date(item.updated_at)
         }));
+        
         setRequests(formattedRequests);
-      } catch (error) {
-        console.error("Error parsing stored requests:", error);
-        setRequests([]);
+      } catch (error: any) {
+        toast.error(`Error loading requests: ${error.message}`);
+      } finally {
+        setIsLoading(false);
       }
-    } else {
-      setRequests([]);
     }
+    
+    fetchRequests();
   }, []);
 
   // Filter requests based on search term
@@ -99,9 +121,15 @@ const Receipts = () => {
                 </Select>
               </div>
               
-              {filteredRequests.length === 0 && searchTerm && (
+              {filteredRequests.length === 0 && searchTerm && !isLoading && (
                 <div className="text-center py-6 bg-gray-50 rounded">
                   <p className="text-gray-500">No customers found matching your search</p>
+                </div>
+              )}
+              
+              {isLoading && (
+                <div className="text-center py-6">
+                  <p className="text-gray-500">Loading customers...</p>
                 </div>
               )}
 

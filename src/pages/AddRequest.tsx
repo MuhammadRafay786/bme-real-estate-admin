@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Label } from "@/components/ui/label";
@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { CustomerRequest, RequestType, Source, Status } from "@/models/types";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
 
 const AddRequest = () => {
   const [formData, setFormData] = useState<Partial<CustomerRequest>>({
@@ -21,6 +23,35 @@ const AddRequest = () => {
     status: "ACTIVE",
     details: ""
   });
+
+  const [availableProperties, setAvailableProperties] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Fetch available properties when room count changes
+  useEffect(() => {
+    const fetchProperties = async () => {
+      if (!formData.rooms) return;
+      
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('properties')
+        .select('*')
+        .eq('rooms', formData.rooms)
+        .eq('status', 'AVAILABLE')
+        .eq('type', formData.type);
+      
+      setIsLoading(false);
+      
+      if (error) {
+        console.error("Error fetching properties:", error);
+        return;
+      }
+      
+      setAvailableProperties(data || []);
+    };
+
+    fetchProperties();
+  }, [formData.rooms, formData.type]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type } = e.target;
@@ -37,7 +68,7 @@ const AddRequest = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.name || !formData.mobile || !formData.type || !formData.source) {
@@ -45,40 +76,50 @@ const AddRequest = () => {
       return;
     }
 
-    // Create a new request object with required fields
-    const newRequest: CustomerRequest = {
-      id: Math.floor(Math.random() * 10000), // Generate a random ID for now
-      name: formData.name || "",
-      mobile: formData.mobile || "",
-      type: formData.type as RequestType,
-      rooms: formData.rooms || 1,
-      budget: formData.budget || 0,
-      familyMembers: formData.familyMembers,
-      preferredLocation: formData.preferredLocation,
-      source: formData.source as Source,
-      status: formData.status as Status,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      details: formData.details
-    };
-
-    // Here you would typically send this to an API
-    console.log("New request created:", newRequest);
-    toast.success("Request added successfully");
+    setIsLoading(true);
     
-    // Reset form
-    setFormData({
-      name: "",
-      mobile: "",
-      type: "RENT",
-      rooms: 1,
-      budget: 0,
-      familyMembers: 1,
-      preferredLocation: "",
-      source: "WALK_IN",
-      status: "ACTIVE",
-      details: ""
-    });
+    try {
+      const { data, error } = await supabase
+        .from('customer_requests')
+        .insert({
+          name: formData.name,
+          mobile: formData.mobile,
+          type: formData.type as string,
+          rooms: formData.rooms || 1,
+          budget: formData.budget || 0,
+          family_members: formData.familyMembers,
+          preferred_location: formData.preferredLocation,
+          source: formData.source as string,
+          status: formData.status as string,
+          details: formData.details,
+          available_properties: availableProperties.map(p => p.id)
+        })
+        .select();
+      
+      if (error) throw error;
+      
+      toast.success("Request added successfully");
+      
+      // Reset form
+      setFormData({
+        name: "",
+        mobile: "",
+        type: "RENT",
+        rooms: 1,
+        budget: 0,
+        familyMembers: 1,
+        preferredLocation: "",
+        source: "WALK_IN",
+        status: "ACTIVE",
+        details: ""
+      });
+      
+      setAvailableProperties([]);
+    } catch (error: any) {
+      toast.error(`Failed to add request: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -234,8 +275,29 @@ const AddRequest = () => {
           />
         </div>
 
-        <Button type="submit" className="w-full md:w-auto">
-          Add Request
+        {/* Display Available Properties */}
+        {availableProperties.length > 0 && (
+          <div className="mt-6">
+            <h3 className="text-lg font-medium mb-4">Available Properties ({availableProperties.length})</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {availableProperties.map((property) => (
+                <Card key={property.id} className="overflow-hidden">
+                  <CardContent className="p-4">
+                    <h4 className="font-semibold">{property.title}</h4>
+                    <p className="text-sm text-gray-600">{property.location}</p>
+                    <div className="flex justify-between mt-2">
+                      <span>{property.rooms} Room{property.rooms > 1 ? 's' : ''}</span>
+                      <span className="font-medium">₨{property.price.toLocaleString()}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <Button type="submit" className="w-full md:w-auto" disabled={isLoading}>
+          {isLoading ? "Adding..." : "Add Request"}
         </Button>
       </form>
     </DashboardLayout>
