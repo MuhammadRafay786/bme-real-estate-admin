@@ -1,9 +1,7 @@
-
 import React, { useState } from "react";
 import { CustomerRequest } from "@/models/types";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-
 interface ReceiptTemplateProps {
   request: CustomerRequest;
   receiptNumber: string;
@@ -23,7 +21,6 @@ interface ReceiptTemplateProps {
   editable?: boolean;
   onFieldChange?: (field: string, value: any) => void;
 }
-
 const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
   request,
   receiptNumber,
@@ -62,75 +59,52 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           {type === "number" && !isNaN(Number(value)) ? Number(value).toLocaleString() : value}
         </p>;
     }
-    
     if (multiline) {
-      return <Textarea 
-        value={value} 
-        onChange={e => onChange(field, e.target.value)} 
-        className={`border p-2 rounded text-sm min-h-[40px] ${className}`} 
-        placeholder={`Enter ${field}`} 
-      />;
+      return <Textarea value={value} onChange={e => onChange(field, e.target.value)} className={`border p-2 rounded text-sm min-h-[40px] ${className}`} placeholder={`Enter ${field}`} />;
     }
-    
-    return <Input 
-      type={type} 
-      value={value} 
-      onChange={e => onChange(field, type === "number" ? Number(e.target.value) : e.target.value)} 
-      className={`p-2 rounded text-sm border-gray-300 h-8 ${className}`} 
-      placeholder={`Enter ${field}`} 
-    />;
+    return <Input type={type} value={value} onChange={e => onChange(field, type === "number" ? Number(e.target.value) : e.target.value)} className={`p-2 rounded text-sm border-gray-300 h-8 ${className}`} placeholder={`Enter ${field}`} />;
   };
-
-  return (
-    <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative">
+  return <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative">
       {/* Enhanced Watermark Background Pattern Using the Pattern Image - Made Stronger */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{
-          backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`,
-          backgroundRepeat: 'repeat',
-          backgroundSize: '120px',
-          opacity: 0.1 // Increased opacity
-        }}></div>
+        backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`,
+        backgroundRepeat: 'repeat',
+        backgroundSize: '120px',
+        opacity: 0.1 // Increased opacity
+      }}></div>
       </div>
       
       {/* Diagonal watermarks with stronger contrast */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{
-          background: `repeating-linear-gradient(
+        background: `repeating-linear-gradient(
               45deg,
               rgba(0, 0, 0, 0.03),
               rgba(0, 0, 0, 0.03) 10px,
               rgba(0, 0, 0, 0.05) 10px,
               rgba(0, 0, 0, 0.05) 20px
             )`
-        }}></div>
+      }}></div>
       </div>
       
       {/* Multiple Logo watermarks scattered throughout - Increased visibility */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(8)].map((_, i) => (
-          <div key={i} className="absolute" style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            transform: `rotate(${Math.random() * 45 - 22.5}deg)`,
-            zIndex: 1
-          }}>
-            <img 
-              src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
-              alt="BME Logo" 
-              className="h-16 opacity-[0.08]" // Increased opacity
-            />
-          </div>
-        ))}
+        {[...Array(8)].map((_, i) => <div key={i} className="absolute" style={{
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        transform: `rotate(${Math.random() * 45 - 22.5}deg)`,
+        zIndex: 1
+      }}>
+            <img src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" alt="BME Logo" className="h-16 opacity-[0.08]" // Increased opacity
+        />
+          </div>)}
       </div>
       
       {/* Extra central watermark - Made more visible */}
       <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-        <img 
-          src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
-          alt="BME Logo" 
-          className="h-72 opacity-[0.1] rotate-12" // Increased size and opacity
-        />
+        <img src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" alt="BME Logo" className="h-72 opacity-[0.1] rotate-12" // Increased size and opacity
+      />
       </div>
       
       {/* Header */}
@@ -164,174 +138,93 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Client's Name</label>
-            <EditableField 
-              value={request.name} 
-              onChange={(field, value) => onFieldChange("name", value)} 
-              field="client name" 
-            />
+            <EditableField value={request.name} onChange={(field, value) => onFieldChange("name", value)} field="client name" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Father's Name</label>
-            <EditableField 
-              value={additionalData.fatherName || ""} 
-              onChange={(field, value) => onFieldChange("fatherName", value)} 
-              field="father's name" 
-            />
+            <EditableField value={additionalData.fatherName || ""} onChange={(field, value) => onFieldChange("fatherName", value)} field="father's name" />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Contact</label>
-            <EditableField 
-              value={request.mobile} 
-              onChange={(field, value) => onFieldChange("mobile", value)} 
-              field="contact" 
-            />
+            <EditableField value={request.mobile} onChange={(field, value) => onFieldChange("mobile", value)} field="contact" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">NIC Number</label>
-            <EditableField 
-              value={additionalData.nicNumber || ""} 
-              onChange={(field, value) => onFieldChange("nicNumber", value)} 
-              field="NIC number" 
-            />
+            <EditableField value={additionalData.nicNumber || ""} onChange={(field, value) => onFieldChange("nicNumber", value)} field="NIC number" />
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Address</label>
-          <EditableField 
-            value={additionalData.address || ""} 
-            onChange={(field, value) => onFieldChange("address", value)} 
-            field="address" 
-            multiline={true} 
-            className="h-10 overflow-y-auto" 
-          />
+          <EditableField value={additionalData.address || ""} onChange={(field, value) => onFieldChange("address", value)} field="address" multiline={true} className="h-10 overflow-y-auto" />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Area</label>
-            <EditableField 
-              value={additionalData.area || ""} 
-              onChange={(field, value) => onFieldChange("area", value)} 
-              field="area" 
-            />
+            <EditableField value={additionalData.area || ""} onChange={(field, value) => onFieldChange("area", value)} field="area" />
           </div>
           <div>
             <div className="flex items-center mt-6">
-              {editable ? (
-                <>
-                  <input 
-                    type="checkbox" 
-                    id="rental" 
-                    checked={additionalData.isRental} 
-                    onChange={e => onFieldChange("isRental", e.target.checked)} 
-                  />
+              {editable ? <>
+                  <input type="checkbox" id="rental" checked={additionalData.isRental} onChange={e => onFieldChange("isRental", e.target.checked)} />
                   <span className="ml-2 text-sm">RENT</span>
                   
-                  <input 
-                    type="checkbox" 
-                    className="ml-4" 
-                    id="purchase" 
-                    checked={!additionalData.isRental} 
-                    onChange={e => onFieldChange("isRental", !e.target.checked)} 
-                  />
+                  <input type="checkbox" className="ml-4" id="purchase" checked={!additionalData.isRental} onChange={e => onFieldChange("isRental", !e.target.checked)} />
                   <span className="ml-2 text-sm">PURCHASE</span>
-                </>
-              ) : (
-                <>
+                </> : <>
                   <input type="checkbox" checked={additionalData.isRental} readOnly />
                   <span className="ml-2 text-sm">RENT</span>
                   
                   <input type="checkbox" className="ml-4" checked={!additionalData.isRental} readOnly />
                   <span className="ml-2 text-sm">PURCHASE</span>
-                </>
-              )}
+                </>}
             </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-600">Plot No.</label>
-            <EditableField 
-              value={additionalData.plotNo || ""} 
-              onChange={(field, value) => onFieldChange("plotNo", value)} 
-              field="plot number" 
-            />
+            <EditableField value={additionalData.plotNo || ""} onChange={(field, value) => onFieldChange("plotNo", value)} field="plot number" />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Total Amount</label>
-            <EditableField 
-              value={totalAmount} 
-              onChange={(field, value) => onFieldChange("totalAmount", value)} 
-              field="total amount" 
-              type="number" 
-              className="font-medium" 
-            />
+            <EditableField value={totalAmount} onChange={(field, value) => onFieldChange("totalAmount", value)} field="total amount" type="number" className="font-medium" />
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-medium text-gray-600">Details</label>
-          <EditableField 
-            value={additionalData.details || ""} 
-            onChange={(field, value) => onFieldChange("details", value)} 
-            field="details" 
-            multiline={true} 
-            className="h-10 overflow-y-auto" 
-          />
+          <EditableField value={additionalData.details || ""} onChange={(field, value) => onFieldChange("details", value)} field="details" multiline={true} className="h-10 overflow-y-auto" />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-600">Received Amount</label>
-            <EditableField 
-              value={request.budget || 0} 
-              onChange={(field, value) => onFieldChange("budget", value)} 
-              field="received amount" 
-              type="number" 
-              className="font-bold" 
-            />
+            <EditableField value={request.budget || 0} onChange={(field, value) => onFieldChange("budget", value)} field="received amount" type="number" className="font-bold" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-600">Balance</label>
-              <EditableField 
-                value={balanceAmount} 
-                field="balance" 
-                type="number" 
-                readOnly={true} 
-                onChange={onFieldChange} 
-              />
+              <EditableField value={balanceAmount} field="balance" type="number" readOnly={true} onChange={onFieldChange} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-600">{additionalData.isRental ? "Monthly" : "Fixed"} Installment</label>
-              <EditableField 
-                value={additionalData.monthlyInstallment || 0} 
-                onChange={(field, value) => onFieldChange("monthlyInstallment", value)} 
-                field="installment" 
-                type="number" 
-              />
+              <EditableField value={additionalData.monthlyInstallment || 0} onChange={(field, value) => onFieldChange("monthlyInstallment", value)} field="installment" type="number" />
             </div>
           </div>
         </div>
         
-        {request.familyMembers > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {request.familyMembers > 0 && <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-600">Family Members</label>
-              <EditableField 
-                value={request.familyMembers} 
-                onChange={(field, value) => onFieldChange("familyMembers", value)} 
-                field="family members" 
-                type="number" 
-              />
+              <EditableField value={request.familyMembers} onChange={(field, value) => onFieldChange("familyMembers", value)} field="family members" type="number" />
             </div>
-          </div>
-        )}
+          </div>}
       </div>
 
       {/* Note with clearer separation - Condensed */}
@@ -342,13 +235,13 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
       {/* Signatures - Condensed spacing */}
       <div className="mt-4 grid grid-cols-3 gap-4 z-10 relative">
         <div className="border-t pt-2 text-center py-[31px]">
-          <p className="text-xs font-medium">Client's Signature & Thumb</p>
+          <p className="text-xs font-medium py-[30px]">Client's Signature & Thumb</p>
         </div>
         <div className="border-t pt-2 text-center">
-          <p className="text-xs font-medium py-[26px]">Witness Signature</p>
+          <p className="text-xs font-medium py-[30px]">Witness Signature</p>
         </div>
         <div className="border-t pt-2 text-center">
-          <p className="text-xs font-medium py-[26px]">Signature Agent</p>
+          <p className="text-xs font-medium py-[30px]">Signature Agent</p>
         </div>
       </div>
       
@@ -366,8 +259,6 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           <p className="text-xs font-medium">MUHAMMAD ADNAN | 03002729083 | 03343543510</p>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default ReceiptTemplate;
