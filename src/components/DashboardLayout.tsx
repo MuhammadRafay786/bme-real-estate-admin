@@ -57,7 +57,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) =>
       <div className="bg-bme-green text-white w-64 fixed h-screen p-4 overflow-y-auto z-10">
         <div className="flex items-center justify-center mb-8 mt-4">
           <img 
-            src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
+            src="/lovable-uploads/61f4507f-3b20-4d0c-bb34-192def217594.png" 
             alt="BME Logo" 
             className="h-16"
           />

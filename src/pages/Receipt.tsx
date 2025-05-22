@@ -92,7 +92,7 @@ const Receipt = () => {
             area: "",
             details: "",
             source: "OFFICE",
-            status: "ACTIVE", 
+            status: "PENDING", 
             createdAt: new Date(),
             updatedAt: new Date(),
             familyMembers: 1,
@@ -122,13 +122,6 @@ const Receipt = () => {
         ...receiptData,
         [field]: value
       });
-      
-      // Special case for totalAmount to recalculate balance
-      if (field === "totalAmount" || field === "receivedAmount") {
-        const total = field === "totalAmount" ? value : receiptData.totalAmount;
-        const received = field === "receivedAmount" ? value : (editableRequest?.budget || 0);
-        const balance = total - received;
-      }
     }
   };
 

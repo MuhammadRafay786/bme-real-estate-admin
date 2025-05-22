@@ -1,7 +1,8 @@
 
-// src/models/types.ts
+export type Status = "ACTIVE" | "COMPLETED" | "RENTED" | "ARCHIVED" | "SOLD" | "PENDING";
 export type RequestType = "RENT" | "PURCHASE" | "SALE";
-export type Status = "ACTIVE" | "COMPLETED" | "RENTED" | "SOLD" | "ARCHIVED";
+export type Source = "WALK_IN" | "REFERRAL" | "WEBSITE" | "OFFICE" | "PHONE";
+export type Purpose = "LIVING" | "COMMERCIAL" | "INVESTMENT";
 
 export interface CustomerRequest {
   id: number;
@@ -9,51 +10,34 @@ export interface CustomerRequest {
   mobile: string;
   email?: string;
   type: RequestType;
-  rooms: number;
   bedrooms?: number;
-  details?: string;
-  budget?: number;
-  familyMembers?: number; 
+  rooms?: number;
+  budget: number;
   location?: string;
   area?: string;
-  preferredLocation?: string;
-  purpose?: string;
-  source?: string;
-  notes?: string;
+  details?: string;
+  source: Source;
   status: Status;
+  familyMembers?: number;
+  preferredLocation?: string;
+  purpose?: Purpose;
+  notes?: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
-export interface Property {
-  id: number;
-  type: RequestType;
-  rooms: number;
-  rate: number;
+export interface ReceiptAdditionalData {
+  totalAmount: number;
+  receivedAmount?: number;
+  balance?: number;
+  address: string;
+  area: string;
   details: string;
-  location: string;
-  isAvailable: boolean;
-  createdAt: Date;
-  ownerName?: string;
-  ownerContact?: string;
-}
-
-// Updated types for Finance page
-export interface FinanceRecord {
-  id: number;
-  date: Date;
-  amount: number;
-  type: "INCOME" | "EXPENSE";
-  description: string;
-  category: string;
-  paymentMethod?: string; // Make optional to match current implementation
-  createdAt: Date;
-}
-
-export interface DailyExpense {
-  id: number;
-  date: Date;
-  amount: number;
-  description: string;
-  category: string;
+  userName: string;
+  userNumber: string;
+  fatherName?: string;
+  nicNumber?: string;
+  plotNo?: string;
+  isRental?: boolean;
+  monthlyInstallment?: number;
 }
