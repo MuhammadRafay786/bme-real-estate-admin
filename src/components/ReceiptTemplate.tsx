@@ -18,6 +18,7 @@ interface ReceiptTemplateProps {
     nicNumber?: string;
     plotNo?: string;
     isRental?: boolean;
+    monthlyInstallment?: number;
   };
   editable?: boolean;
   onFieldChange?: (field: string, value: any) => void;
@@ -36,7 +37,8 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     fatherName: "",
     nicNumber: "",
     plotNo: "",
-    isRental: true
+    isRental: true,
+    monthlyInstallment: 0
   },
   editable = false,
   onFieldChange = () => {}
@@ -54,6 +56,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     multiline = false,
     readOnly = false
   }) => {
+    // If it's readOnly or not editable, we'll just display the value
     if (!editable || readOnly) {
       return (
         <p className={`border p-2 rounded text-sm ${className}`} title={value}>
@@ -315,6 +318,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
                 field="balance"
                 type="number"
                 readOnly={true}
+                onChange={onFieldChange} // Fixed: Add onChange prop
               />
             </div>
             <div>

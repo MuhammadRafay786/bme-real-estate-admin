@@ -91,7 +91,7 @@ const Receipt = () => {
             area: "",
             details: "",
             source: "OFFICE",
-            status: "PENDING",
+            status: "ACTIVE", // Changed from "PENDING" to "ACTIVE" to match Status type
             createdAt: new Date(),
             updatedAt: new Date(),
             familyMembers: 1,
