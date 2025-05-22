@@ -2,12 +2,17 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-interface ReceiptInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface ReceiptInputProps {
   field: string;
   value: any;
   onChange?: (field: string, value: any) => void;
   multiline?: boolean;
+  type?: string;
+  className?: string;
+  readOnly?: boolean;
   customClass?: string;
+  rows?: number;
+  placeholder?: string;
 }
 
 const ReceiptInput: React.FC<ReceiptInputProps> = ({ 
@@ -19,6 +24,8 @@ const ReceiptInput: React.FC<ReceiptInputProps> = ({
   type = 'text',
   readOnly = false,
   customClass,
+  rows = 3,
+  placeholder,
   ...props
 }) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -40,9 +47,9 @@ const ReceiptInput: React.FC<ReceiptInputProps> = ({
         value={value || ''}
         onChange={handleChange}
         className={cn(inputClassNames, "resize-none")}
-        rows={3}
+        rows={rows}
         readOnly={readOnly}
-        {...props}
+        placeholder={placeholder}
       />
     );
   }
@@ -54,7 +61,7 @@ const ReceiptInput: React.FC<ReceiptInputProps> = ({
       onChange={handleChange}
       className={inputClassNames}
       readOnly={readOnly}
-      {...props}
+      placeholder={placeholder}
     />
   );
 };

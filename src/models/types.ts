@@ -26,6 +26,21 @@ export interface CustomerRequest {
   updatedAt: Date;
 }
 
+export interface Property {
+  id: number;
+  type: RequestType;
+  rooms: number;
+  rate: number;
+  details?: string;
+  location?: string;
+  area?: string;
+  isAvailable: boolean;
+  ownerName?: string;
+  ownerContact?: string;
+  createdAt: Date;
+  updatedAt?: Date;
+}
+
 export interface ReceiptAdditionalData {
   totalAmount: number;
   receivedAmount?: number;
@@ -40,4 +55,23 @@ export interface ReceiptAdditionalData {
   plotNo?: string;
   isRental?: boolean;
   monthlyInstallment?: number;
+}
+
+export interface FinanceRecord {
+  id: number;
+  date: Date;
+  amount: number;
+  description: string;
+  type: "INCOME" | "EXPENSE";
+  category: "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT";
+  paymentMethod?: "CASH" | "BANK" | "OTHER";
+  createdAt: Date;
+}
+
+export interface DailyExpense {
+  id: number;
+  date: Date;
+  amount: number;
+  description: string;
+  category: "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER";
 }
