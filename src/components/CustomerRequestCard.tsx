@@ -19,8 +19,8 @@ import {
 
 interface CustomerRequestCardProps {
   request: CustomerRequest;
-  onStatusChange: (id: number, status: Status) => void;
-  onDelete: (id: number) => void;
+  onStatusChange: (id: string, status: Status) => void; // Changed to string
+  onDelete: (id: string) => void; // Changed to string
   onEdit: (request: CustomerRequest) => void;
 }
 
@@ -47,7 +47,7 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const handleStatusChange = (status: Status) => {
-    onStatusChange(request.id, status);
+    onStatusChange(request.id, status); // Now using string ID
   };
 
   const handleDelete = () => {
@@ -55,7 +55,7 @@ const CustomerRequestCard: React.FC<CustomerRequestCardProps> = ({
   };
 
   const confirmDelete = () => {
-    onDelete(request.id);
+    onDelete(request.id); // Now using string ID
     setShowDeleteDialog(false);
     toast.success("Request deleted successfully");
   };

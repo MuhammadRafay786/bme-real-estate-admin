@@ -4,7 +4,7 @@ export type Source = "WALK_IN" | "REFERRAL" | "WEBSITE" | "PHONE" | "OFFICE";
 export type Status = "ACTIVE" | "COMPLETED" | "SOLD" | "RENTED" | "ARCHIVED";
 
 export interface CustomerRequest {
-  id: string; // Changed from number to string for UUID
+  id: string; // UUID from database
   name: string;
   mobile: string;
   email?: string;
@@ -27,11 +27,11 @@ export interface CustomerRequest {
 }
 
 export interface Property {
-  id: string;
+  id: string; // UUID from database
   title: string;
   type: RequestType;
   rooms: number;
-  price: number;
+  price: number; // Changed from rate to price to match database
   location?: string;
   area?: string;
   status: "AVAILABLE" | "RENTED" | "SOLD";
@@ -39,6 +39,11 @@ export interface Property {
   images?: string[];
   createdAt: Date;
   updatedAt: Date;
+  // Local storage compatibility fields
+  rate?: number; // For backward compatibility
+  isAvailable?: boolean; // For backward compatibility
+  ownerName?: string; // For backward compatibility
+  ownerContact?: string; // For backward compatibility
 }
 
 export interface Receipt {
@@ -69,7 +74,7 @@ export interface FinanceRecord {
   description: string;
   category: string;
   date: Date;
-  type: 'income' | 'expense';
+  type: 'income' | 'expense'; // Changed to lowercase
 }
 
 export interface DailyExpense {

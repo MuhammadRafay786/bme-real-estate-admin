@@ -19,8 +19,8 @@ import {
 
 interface PropertyCardProps {
   property: Property;
-  onToggleAvailability: (id: number) => void;
-  onDelete: (id: number) => void;
+  onToggleAvailability: (id: string) => void; // Changed to string
+  onDelete: (id: string) => void; // Changed to string
   onEdit: (property: Property) => void;
 }
 
@@ -38,9 +38,15 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
 }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
+  // Helper function to determine if property is available
+  const isAvailable = property.isAvailable !== undefined ? property.isAvailable : property.status === "AVAILABLE";
+  
+  // Helper function to get price/rate
+  const displayPrice = property.price || property.rate || 0;
+
   const handleToggleAvailability = () => {
-    onToggleAvailability(property.id);
-    toast.success(`Property marked as ${property.isAvailable ? 'unavailable' : 'available'}`);
+    onToggleAvailability(property.id); // Now using string ID
+    toast.success(`Property marked as ${isAvailable ? 'unavailable' : 'available'}`);
   };
 
   const handleDelete = () => {
@@ -48,7 +54,7 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
   };
 
   const confirmDelete = () => {
-    onDelete(property.id);
+    onDelete(property.id); // Now using string ID
     setShowDeleteDialog(false);
     toast.success("Property deleted successfully");
   };
@@ -65,7 +71,7 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
         
         <div className="mt-2">
-          <p className="text-xl font-semibold">₨{property.rate.toLocaleString()}</p>
+          <p className="text-xl font-semibold">₨{displayPrice.toLocaleString()}</p>
           {property.location && <p className="text-sm text-muted-foreground mt-1">{property.location}</p>}
           {property.details && <p className="text-sm mt-2">{property.details}</p>}
         </div>
@@ -83,8 +89,8 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
         )}
         
         <div className="mt-3">
-          <Badge variant={property.isAvailable ? "outline" : "secondary"}>
-            {property.isAvailable ? "Available" : "Not Available"}
+          <Badge variant={isAvailable ? "outline" : "secondary"}>
+            {isAvailable ? "Available" : "Not Available"}
           </Badge>
         </div>
       </CardContent>
@@ -108,11 +114,11 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
         </Button>
         <Button 
           onClick={handleToggleAvailability} 
-          variant={property.isAvailable ? "outline" : "default"} 
+          variant={isAvailable ? "outline" : "default"} 
           className="ml-auto"
           size="sm"
         >
-          {property.isAvailable ? "Mark Unavailable" : "Mark Available"}
+          {isAvailable ? "Mark Unavailable" : "Mark Available"}
         </Button>
       </CardFooter>
 

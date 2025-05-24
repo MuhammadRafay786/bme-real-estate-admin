@@ -18,51 +18,63 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Property, RequestType } from "@/models/types";
 import { toast } from "sonner";
 
-// Sample data for demonstration
+// Sample data for demonstration with UUID strings
 const sampleProperties: Property[] = [
   {
-    id: 1,
+    id: "prop-1",
+    title: "2-Room Apartment",
     type: "RENT",
     rooms: 2,
-    rate: 15000,
+    price: 15000,
     details: "2-room apartment in Sector 10, ground floor",
     location: "Sector 10, Karachi",
-    isAvailable: true,
+    status: "AVAILABLE",
     createdAt: new Date("2024-04-15"),
+    updatedAt: new Date("2024-04-15"),
+    isAvailable: true,
   },
   {
-    id: 2,
+    id: "prop-2",
+    title: "3-Room House",
     type: "PURCHASE",
     rooms: 3,
-    rate: 5000000,
+    price: 5000000,
     details: "3-room house with garage in Hawkes Bay Town",
     location: "Hawkes Bay Town, Karachi West",
-    isAvailable: true,
+    status: "AVAILABLE",
     createdAt: new Date("2024-04-20"),
+    updatedAt: new Date("2024-04-20"),
+    isAvailable: true,
     ownerName: "Ahmed Khan",
     ownerContact: "+92 300-1234567"
   },
   {
-    id: 3,
+    id: "prop-3",
+    title: "4-Room House",
     type: "SALE",
     rooms: 4,
-    rate: 7500000,
+    price: 7500000,
     details: "4-room house with garden in Allahbaksh Goth",
     location: "Allahbaksh Goth, Karachi",
-    isAvailable: false,
+    status: "SOLD",
     createdAt: new Date("2024-03-10"),
+    updatedAt: new Date("2024-03-10"),
+    isAvailable: false,
     ownerName: "Fatima Bibi",
     ownerContact: "+92 321-7654321"
   },
   {
-    id: 4,
+    id: "prop-4",
+    title: "2-Room Flat",
     type: "RENT",
     rooms: 2,
-    rate: 18000,
+    price: 18000,
     details: "2-room flat in Ramzan Latari Goth, first floor",
     location: "Ramzan Latari Goth, Scheme 42",
-    isAvailable: false,
+    status: "RENTED",
     createdAt: new Date("2024-04-05"),
+    updatedAt: new Date("2024-04-05"),
+    isAvailable: false,
   }
 ];
 
@@ -73,10 +85,12 @@ const Properties = () => {
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        // Convert string dates back to Date objects
+        // Convert string dates back to Date objects and ensure string IDs
         return parsed.map((prop: any) => ({
           ...prop,
-          createdAt: new Date(prop.createdAt)
+          id: prop.id?.toString() || `prop-${Date.now()}-${Math.random()}`,
+          createdAt: new Date(prop.createdAt),
+          updatedAt: new Date(prop.updatedAt)
         }));
       } catch (error) {
         console.error("Error loading properties:", error);
@@ -98,7 +112,8 @@ const Properties = () => {
   const [newProperty, setNewProperty] = useState<Partial<Property>>({
     type: "RENT",
     rooms: 2,
-    rate: 15000,
+    price: 15000,
+    status: "AVAILABLE",
     isAvailable: true,
     ownerName: "",
     ownerContact: "",
@@ -109,30 +124,37 @@ const Properties = () => {
     localStorage.setItem('properties', JSON.stringify(properties));
   }, [properties]);
 
-  const handleToggleAvailability = (id: number) => {
+  const handleToggleAvailability = (id: string) => {
     setProperties(properties.map(prop => 
-      prop.id === id ? { ...prop, isAvailable: !prop.isAvailable } : prop
+      prop.id === id ? { 
+        ...prop, 
+        isAvailable: !prop.isAvailable,
+        status: prop.isAvailable ? "RENTED" : "AVAILABLE"
+      } : prop
     ));
   };
 
   const handleAddProperty = () => {
     // Add validation here
-    if (!newProperty.type || !newProperty.rooms || !newProperty.rate) {
+    if (!newProperty.type || !newProperty.rooms || !newProperty.price) {
       toast.error("Please fill out all required fields");
       return;
     }
 
-    const newId = Math.max(0, ...properties.map(p => p.id)) + 1;
+    const newId = `prop-${Date.now()}-${Math.random()}`;
     
     const propertyToAdd: Property = {
       id: newId,
+      title: `${newProperty.rooms}-Room ${newProperty.type === "RENT" ? "for Rent" : "for Sale"}`,
       type: newProperty.type as RequestType,
       rooms: newProperty.rooms as number,
-      rate: newProperty.rate as number,
+      price: newProperty.price as number,
       details: newProperty.details || "",
       location: newProperty.location || "",
+      status: newProperty.status || "AVAILABLE",
       isAvailable: newProperty.isAvailable || true,
       createdAt: new Date(),
+      updatedAt: new Date(),
       ownerName: newProperty.ownerName || undefined,
       ownerContact: newProperty.ownerContact || undefined
     };
@@ -145,7 +167,8 @@ const Properties = () => {
     setNewProperty({
       type: "RENT",
       rooms: 2,
-      rate: 15000,
+      price: 15000,
+      status: "AVAILABLE",
       isAvailable: true,
     });
   };
@@ -155,9 +178,10 @@ const Properties = () => {
     setNewProperty({
       type: property.type,
       rooms: property.rooms,
-      rate: property.rate,
+      price: property.price,
       details: property.details,
       location: property.location,
+      status: property.status,
       isAvailable: property.isAvailable,
       ownerName: property.ownerName,
       ownerContact: property.ownerContact
@@ -174,12 +198,14 @@ const Properties = () => {
             ...prop, 
             type: newProperty.type as RequestType,
             rooms: newProperty.rooms as number,
-            rate: newProperty.rate as number,
+            price: newProperty.price as number,
             details: newProperty.details || "",
             location: newProperty.location || "",
+            status: newProperty.status as Property["status"],
             isAvailable: newProperty.isAvailable as boolean,
             ownerName: newProperty.ownerName || undefined,
-            ownerContact: newProperty.ownerContact || undefined
+            ownerContact: newProperty.ownerContact || undefined,
+            updatedAt: new Date()
           }
         : prop
     );
@@ -190,7 +216,7 @@ const Properties = () => {
     setSelectedProperty(null);
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (id: string) => {
     setProperties(properties.filter(prop => prop.id !== id));
   };
 
@@ -249,14 +275,14 @@ const Properties = () => {
       </div>
       
       <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="rate" className="text-right">
-          Rate
+        <Label htmlFor="price" className="text-right">
+          Price
         </Label>
         <Input
-          id="rate"
+          id="price"
           type="number"
-          value={newProperty.rate}
-          onChange={(e) => setNewProperty({...newProperty, rate: parseFloat(e.target.value)})}
+          value={newProperty.price}
+          onChange={(e) => setNewProperty({...newProperty, price: parseFloat(e.target.value)})}
           className="col-span-3"
         />
       </div>
