@@ -272,7 +272,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
       </div>
 
       {/* Print-specific styles */}
-      <style jsx>{`
+      <style>{`
         @media print {
           .print\\:font-bold {
             font-weight: bold !important;
