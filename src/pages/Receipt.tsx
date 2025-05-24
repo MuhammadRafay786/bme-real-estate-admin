@@ -56,21 +56,15 @@ const Receipt = () => {
           id: "",
           name: "",
           mobile: "",
-          email: "",
           type: "RENT",
-          bedrooms: 0,
           rooms: 0,
           budget: 0,
-          location: "",
-          area: "",
           details: "",
           source: "OFFICE",
-          status: "PENDING", 
+          status: "ACTIVE", 
           createdAt: new Date(),
           updatedAt: new Date(),
-          familyMembers: 1,
-          purpose: "LIVING",
-          notes: ""
+          familyMembers: 1
         };
         setRequest(emptyRequest);
         setEditableRequest({...emptyRequest});

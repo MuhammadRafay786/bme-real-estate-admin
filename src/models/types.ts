@@ -1,77 +1,97 @@
 
-export type Status = "ACTIVE" | "COMPLETED" | "RENTED" | "ARCHIVED" | "SOLD" | "PENDING";
 export type RequestType = "RENT" | "PURCHASE" | "SALE";
-export type Source = "WALK_IN" | "REFERRAL" | "WEBSITE" | "OFFICE" | "PHONE";
-export type Purpose = "LIVING" | "COMMERCIAL" | "INVESTMENT";
+export type Source = "WALK_IN" | "REFERRAL" | "WEBSITE" | "PHONE" | "OFFICE";
+export type Status = "ACTIVE" | "COMPLETED" | "SOLD" | "RENTED" | "ARCHIVED";
 
 export interface CustomerRequest {
-  id: number;
+  id: string; // Changed from number to string for UUID
   name: string;
   mobile: string;
   email?: string;
   type: RequestType;
   bedrooms?: number;
-  rooms?: number;
+  rooms: number;
   budget: number;
   location?: string;
   area?: string;
   details?: string;
   source: Source;
   status: Status;
-  familyMembers?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  familyMembers: number;
   preferredLocation?: string;
-  purpose?: Purpose;
+  purpose?: string;
   notes?: string;
+  availableProperties?: string[];
+}
+
+export interface Property {
+  id: string;
+  title: string;
+  type: RequestType;
+  rooms: number;
+  price: number;
+  location?: string;
+  area?: string;
+  status: "AVAILABLE" | "RENTED" | "SOLD";
+  details?: string;
+  images?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
 
-export interface Property {
-  id: number;
-  type: RequestType;
-  rooms: number;
-  rate: number;
-  details?: string;
-  location?: string;
-  area?: string;
-  isAvailable: boolean;
-  ownerName?: string;
-  ownerContact?: string;
-  createdAt: Date;
-  updatedAt?: Date;
-}
-
-export interface ReceiptAdditionalData {
-  totalAmount: number;
-  receivedAmount?: number;
-  balance?: number;
-  address: string;
-  area: string;
-  details: string;
-  userName: string;
-  userNumber: string;
+export interface Receipt {
+  id: string;
+  receiptNumber: string;
+  clientName: string;
+  clientContact: string;
   fatherName?: string;
   nicNumber?: string;
+  address?: string;
+  area?: string;
   plotNo?: string;
-  isRental?: boolean;
-  monthlyInstallment?: number;
+  totalAmount: number;
+  receivedAmount: number;
+  balance: number;
+  details?: string;
+  isRental: boolean;
+  monthlyRent: number;
+  requestId?: string;
+  userId?: string;
+  createdAt: Date;
 }
 
+// Finance types
 export interface FinanceRecord {
-  id: number;
-  date: Date;
+  id: string;
   amount: number;
   description: string;
-  type: "INCOME" | "EXPENSE";
-  category: "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT";
-  paymentMethod?: "CASH" | "BANK" | "OTHER";
-  createdAt: Date;
+  category: string;
+  date: Date;
+  type: 'income' | 'expense';
 }
 
 export interface DailyExpense {
-  id: number;
-  date: Date;
+  id: string;
   amount: number;
   description: string;
-  category: "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER";
+  category: string;
+  date: Date;
+  paymentMethod: string;
+}
+
+export interface AddIncomeFormData {
+  amount: number;
+  description: string;
+  category: string;
+  date?: Date;
+}
+
+export interface AddExpenseFormData {
+  amount: number;
+  description: string;
+  category: string;
+  paymentMethod: string;
+  date?: Date;
 }

@@ -31,7 +31,7 @@ const Receipts = () => {
         if (error) throw error;
         
         // Format the data to match our CustomerRequest type
-        const formattedRequests = data.map(item => ({
+        const formattedRequests: CustomerRequest[] = data.map(item => ({
           id: item.id,
           name: item.name,
           mobile: item.mobile,
@@ -111,7 +111,7 @@ const Receipts = () => {
                   </SelectTrigger>
                   <SelectContent>
                     {filteredRequests.map((request) => (
-                      <SelectItem key={request.id} value={String(request.id)}>
+                      <SelectItem key={request.id} value={request.id}>
                         {request.name} - {request.rooms} Room 
                         {request.type === "RENT" ? " FOR RENT" : " FOR SALE"}
                         {request.budget > 0 ? ` (Budget: ₨${request.budget.toLocaleString()})` : ''}

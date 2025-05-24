@@ -36,7 +36,7 @@ const Dashboard = () => {
         if (error) throw error;
         
         // Format the data to match our CustomerRequest type
-        const formattedRequests = data.map(item => ({
+        const formattedRequests: CustomerRequest[] = data.map(item => ({
           id: item.id,
           name: item.name,
           mobile: item.mobile,
@@ -49,7 +49,8 @@ const Dashboard = () => {
           status: item.status as Status,
           details: item.details,
           createdAt: new Date(item.created_at),
-          updatedAt: new Date(item.updated_at)
+          updatedAt: new Date(item.updated_at),
+          availableProperties: item.available_properties || []
         }));
         
         setRequests(formattedRequests);
@@ -94,7 +95,7 @@ const Dashboard = () => {
     setIsEditDialogOpen(true);
   };
   
-  const handleDelete = async (id: string | number) => {
+  const handleDelete = async (id: string) => {
     try {
       const { error } = await supabase
         .from('customer_requests')
@@ -145,7 +146,7 @@ const Dashboard = () => {
     }
   };
   
-  const handleStatusChange = async (id: string | number, status: Status) => {
+  const handleStatusChange = async (id: string, status: Status) => {
     try {
       const { error } = await supabase
         .from('customer_requests')
