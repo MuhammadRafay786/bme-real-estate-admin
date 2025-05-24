@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -35,22 +34,27 @@ const AddRequest = () => {
       console.log("Fetching properties for:", formData.rooms, "rooms, type:", formData.type);
       setIsLoading(true);
       
-      const { data, error } = await supabase
-        .from('properties')
-        .select('*')
-        .eq('rooms', formData.rooms)
-        .eq('status', 'AVAILABLE')
-        .eq('type', formData.type);
-      
-      setIsLoading(false);
-      
-      if (error) {
-        console.error("Error fetching properties:", error);
-        return;
+      try {
+        const { data, error } = await supabase
+          .from('properties')
+          .select('*')
+          .eq('rooms', formData.rooms)
+          .eq('status', 'AVAILABLE')
+          .eq('type', formData.type);
+        
+        if (error) {
+          console.error("Error fetching properties:", error);
+          setAvailableProperties([]);
+        } else {
+          console.log("Found properties:", data);
+          setAvailableProperties(data || []);
+        }
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        setAvailableProperties([]);
+      } finally {
+        setIsLoading(false);
       }
-      
-      console.log("Found properties:", data);
-      setAvailableProperties(data || []);
     };
 
     fetchProperties();
@@ -281,17 +285,20 @@ const AddRequest = () => {
         {/* Display Available Properties */}
         {availableProperties.length > 0 && (
           <div className="mt-6">
-            <h3 className="text-lg font-medium mb-4">Available Properties ({availableProperties.length})</h3>
+            <h3 className="text-lg font-medium mb-4 text-bme-green">Available Properties ({availableProperties.length})</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {availableProperties.map((property) => (
-                <Card key={property.id} className="overflow-hidden">
+                <Card key={property.id} className="overflow-hidden border-bme-green/20 hover:border-bme-green/40 transition-colors">
                   <CardContent className="p-4">
-                    <h4 className="font-semibold">{property.title}</h4>
-                    <p className="text-sm text-gray-600">{property.location}</p>
-                    <div className="flex justify-between mt-2">
-                      <span>{property.rooms} Room{property.rooms > 1 ? 's' : ''}</span>
-                      <span className="font-medium">₨{property.price?.toLocaleString()}</span>
+                    <h4 className="font-semibold text-bme-green">{property.title}</h4>
+                    <p className="text-sm text-gray-600 mb-2">{property.location}</p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm bg-bme-green/10 px-2 py-1 rounded">{property.rooms} Room{property.rooms > 1 ? 's' : ''}</span>
+                      <span className="font-medium text-bme-green">₨{property.price?.toLocaleString()}</span>
                     </div>
+                    {property.description && (
+                      <p className="text-xs text-gray-500 mt-2 line-clamp-2">{property.description}</p>
+                    )}
                   </CardContent>
                 </Card>
               ))}
@@ -305,7 +312,13 @@ const AddRequest = () => {
           </div>
         )}
 
-        <Button type="submit" className="w-full md:w-auto" disabled={isLoading}>
+        {!isLoading && formData.rooms && formData.type && availableProperties.length === 0 && (
+          <div className="mt-4 text-center">
+            <p className="text-gray-500">No properties available for {formData.rooms} room(s) {formData.type.toLowerCase()}</p>
+          </div>
+        )}
+
+        <Button type="submit" className="w-full md:w-auto bg-bme-green hover:bg-bme-green/90" disabled={isLoading}>
           {isLoading ? "Adding..." : "Add Request"}
         </Button>
       </form>

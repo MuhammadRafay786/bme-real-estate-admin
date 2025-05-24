@@ -1,8 +1,7 @@
 
 import React, { useState } from "react";
 import { CustomerRequest } from "@/models/types";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import ReceiptEditableField from "./ReceiptEditableField";
 
 interface ReceiptTemplateProps {
   request: CustomerRequest;
@@ -45,48 +44,6 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
 }) => {
   const totalAmount = additionalData.totalAmount > 0 ? additionalData.totalAmount : request.budget * 2;
   const balanceAmount = totalAmount - (request.budget || 0);
-
-  // Helper function for editable fields with improved input handling
-  const EditableField = ({
-    value,
-    onChange,
-    field,
-    type = "text",
-    className = "",
-    multiline = false,
-    readOnly = false
-  }) => {
-    // If it's readOnly or not editable, display as bold text
-    if (!editable || readOnly) {
-      return (
-        <div className={`border p-2 rounded text-sm font-bold min-h-[32px] flex items-center ${className}`}>
-          {type === "number" && !isNaN(Number(value)) ? Number(value).toLocaleString() : value}
-        </div>
-      );
-    }
-
-    // For editable fields, use proper input handling
-    if (multiline) {
-      return (
-        <Textarea 
-          value={value || ""} 
-          onChange={e => onChange(field, e.target.value)} 
-          className={`border p-2 rounded text-sm min-h-[40px] font-bold resize-none ${className}`} 
-          placeholder={`Enter ${field}`}
-        />
-      );
-    }
-
-    return (
-      <Input 
-        type={type} 
-        value={value || ""} 
-        onChange={e => onChange(field, type === "number" ? Number(e.target.value) || 0 : e.target.value)} 
-        className={`p-2 rounded text-sm border-gray-300 h-8 font-bold ${className}`} 
-        placeholder={`Enter ${field}`}
-      />
-    );
-  };
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative print:shadow-none">
@@ -131,34 +88,60 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Client's Name</label>
-            <EditableField value={request.name} onChange={(field, value) => onFieldChange("name", value)} field="client name" />
+            <ReceiptEditableField 
+              value={request.name} 
+              onChange={onFieldChange} 
+              field="name" 
+            />
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Father's Name</label>
-            <EditableField value={additionalData.fatherName || ""} onChange={(field, value) => onFieldChange("fatherName", value)} field="father's name" />
+            <ReceiptEditableField 
+              value={additionalData.fatherName || ""} 
+              onChange={onFieldChange} 
+              field="fatherName" 
+            />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Contact</label>
-            <EditableField value={request.mobile} onChange={(field, value) => onFieldChange("mobile", value)} field="contact" />
+            <ReceiptEditableField 
+              value={request.mobile} 
+              onChange={onFieldChange} 
+              field="mobile" 
+            />
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">NIC Number</label>
-            <EditableField value={additionalData.nicNumber || ""} onChange={(field, value) => onFieldChange("nicNumber", value)} field="NIC number" />
+            <ReceiptEditableField 
+              value={additionalData.nicNumber || ""} 
+              onChange={onFieldChange} 
+              field="nicNumber" 
+            />
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-bold text-gray-600 print:text-black">Address</label>
-          <EditableField value={additionalData.address || ""} onChange={(field, value) => onFieldChange("address", value)} field="address" multiline={true} className="h-12" />
+          <ReceiptEditableField 
+            value={additionalData.address || ""} 
+            onChange={onFieldChange} 
+            field="address" 
+            multiline={true} 
+            className="h-12" 
+          />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Area</label>
-            <EditableField value={additionalData.area || ""} onChange={(field, value) => onFieldChange("area", value)} field="area" />
+            <ReceiptEditableField 
+              value={additionalData.area || ""} 
+              onChange={onFieldChange} 
+              field="area" 
+            />
           </div>
           <div>
             <div className="flex items-center mt-6">
@@ -195,35 +178,68 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Plot No.</label>
-            <EditableField value={additionalData.plotNo || ""} onChange={(field, value) => onFieldChange("plotNo", value)} field="plot number" />
+            <ReceiptEditableField 
+              value={additionalData.plotNo || ""} 
+              onChange={onFieldChange} 
+              field="plotNo" 
+            />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Total Amount</label>
-            <EditableField value={totalAmount} onChange={(field, value) => onFieldChange("totalAmount", value)} field="total amount" type="number" className="font-bold" />
+            <ReceiptEditableField 
+              value={totalAmount} 
+              onChange={onFieldChange} 
+              field="totalAmount" 
+              type="number" 
+              className="font-bold" 
+            />
           </div>
         </div>
         
         <div>
           <label className="block text-sm font-bold text-gray-600 print:text-black">Details</label>
-          <EditableField value={additionalData.details || ""} onChange={(field, value) => onFieldChange("details", value)} field="details" multiline={true} className="h-12" />
+          <ReceiptEditableField 
+            value={additionalData.details || ""} 
+            onChange={onFieldChange} 
+            field="details" 
+            multiline={true} 
+            className="h-12" 
+          />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-bold text-gray-600 print:text-black">Received Amount</label>
-            <EditableField value={request.budget || 0} onChange={(field, value) => onFieldChange("budget", value)} field="received amount" type="number" className="font-bold" />
+            <ReceiptEditableField 
+              value={request.budget || 0} 
+              onChange={onFieldChange} 
+              field="budget" 
+              type="number" 
+              className="font-bold" 
+            />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-bold text-gray-600 print:text-black">Balance</label>
-              <EditableField value={balanceAmount} field="balance" type="number" readOnly={true} onChange={onFieldChange} />
+              <ReceiptEditableField 
+                value={balanceAmount} 
+                field="balance" 
+                type="number" 
+                readOnly={true} 
+                onChange={onFieldChange} 
+              />
             </div>
             <div>
               <label className="block text-sm font-bold text-gray-600 print:text-black">Monthly Rent</label>
-              <EditableField value={additionalData.monthlyInstallment || 0} onChange={(field, value) => onFieldChange("monthlyInstallment", value)} field="monthly rent" type="number" />
+              <ReceiptEditableField 
+                value={additionalData.monthlyInstallment || 0} 
+                onChange={onFieldChange} 
+                field="monthlyInstallment" 
+                type="number" 
+              />
             </div>
           </div>
         </div>
@@ -232,7 +248,12 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-bold text-gray-600 print:text-black">Family Members</label>
-              <EditableField value={request.familyMembers} onChange={(field, value) => onFieldChange("familyMembers", value)} field="family members" type="number" />
+              <ReceiptEditableField 
+                value={request.familyMembers} 
+                onChange={onFieldChange} 
+                field="familyMembers" 
+                type="number" 
+              />
             </div>
           </div>
         )}
