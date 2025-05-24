@@ -46,7 +46,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
   const totalAmount = additionalData.totalAmount > 0 ? additionalData.totalAmount : request.budget * 2;
   const balanceAmount = totalAmount - (request.budget || 0);
 
-  // Helper function for editable fields with improved focus handling
+  // Helper function for editable fields with improved input handling
   const EditableField = ({
     value,
     onChange,
@@ -56,28 +56,23 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     multiline = false,
     readOnly = false
   }) => {
-    // If it's readOnly or not editable, we'll just display the value
+    // If it's readOnly or not editable, display as bold text
     if (!editable || readOnly) {
       return (
-        <p className={`border p-2 rounded text-sm font-bold ${className}`} title={value}>
+        <div className={`border p-2 rounded text-sm font-bold min-h-[32px] flex items-center ${className}`}>
           {type === "number" && !isNaN(Number(value)) ? Number(value).toLocaleString() : value}
-        </p>
+        </div>
       );
     }
 
-    // Handle focus for improved user experience
-    const handleFocus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      e.target.select();
-    };
-
+    // For editable fields, use proper input handling
     if (multiline) {
       return (
         <Textarea 
-          value={value} 
+          value={value || ""} 
           onChange={e => onChange(field, e.target.value)} 
-          className={`border p-2 rounded text-sm min-h-[40px] font-bold ${className}`} 
+          className={`border p-2 rounded text-sm min-h-[40px] font-bold resize-none ${className}`} 
           placeholder={`Enter ${field}`}
-          onFocus={handleFocus}
         />
       );
     }
@@ -85,69 +80,24 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
     return (
       <Input 
         type={type} 
-        value={value} 
-        onChange={e => onChange(field, type === "number" ? Number(e.target.value) : e.target.value)} 
+        value={value || ""} 
+        onChange={e => onChange(field, type === "number" ? Number(e.target.value) || 0 : e.target.value)} 
         className={`p-2 rounded text-sm border-gray-300 h-8 font-bold ${className}`} 
         placeholder={`Enter ${field}`}
-        onFocus={handleFocus}
       />
     );
   };
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative">
-      {/* Enhanced Watermark Background Pattern Using the Pattern Image - Made Stronger */}
+    <div className="max-w-3xl mx-auto bg-white p-6 shadow rounded relative print:shadow-none">
+      {/* Enhanced Watermark Background Pattern - Made Stronger for Print */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0" style={{
           backgroundImage: `url('/lovable-uploads/31cfa9e9-911e-424a-ad30-21a82e0cf5b3.png')`,
           backgroundRepeat: 'repeat',
           backgroundSize: '120px',
-          opacity: 0.1 // Increased opacity
+          opacity: 0.1
         }}></div>
-      </div>
-      
-      {/* Diagonal watermarks with stronger contrast */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0" style={{
-          background: `repeating-linear-gradient(
-              45deg,
-              rgba(0, 0, 0, 0.03),
-              rgba(0, 0, 0, 0.03) 10px,
-              rgba(0, 0, 0, 0.05) 10px,
-              rgba(0, 0, 0, 0.05) 20px
-            )`
-        }}></div>
-      </div>
-      
-      {/* Multiple Logo watermarks scattered throughout - Increased visibility */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(8)].map((_, i) => (
-          <div 
-            key={i} 
-            className="absolute" 
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              transform: `rotate(${Math.random() * 45 - 22.5}deg)`,
-              zIndex: 1
-            }}
-          >
-            <img 
-              src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
-              alt="BME Logo" 
-              className="h-16 opacity-[0.08]" // Increased opacity
-            />
-          </div>
-        ))}
-      </div>
-      
-      {/* Extra central watermark - Made more visible */}
-      <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-        <img 
-          src="/lovable-uploads/e606caf1-b057-4dda-86de-c1c3eb63b486.png" 
-          alt="BME Logo" 
-          className="h-72 opacity-[0.1] rotate-12" // Increased size and opacity
-        />
       </div>
       
       {/* Header */}
@@ -169,45 +119,45 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
       {/* Receipt info */}
       <div className="flex justify-between mt-4 z-10 relative">
         <div>
-          <p><span className="font-medium">Date:</span> {new Date().toLocaleDateString()}</p>
+          <p className="font-bold"><span className="font-bold">Date:</span> {new Date().toLocaleDateString()}</p>
         </div>
         <div>
-          <p><span className="font-medium">Receipt No:</span> {receiptNumber}</p>
+          <p className="font-bold"><span className="font-bold">Receipt No:</span> {receiptNumber}</p>
         </div>
       </div>
 
-      {/* Client info - Now with editable fields */}
-      <div className="mt-4 space-y-2 z-10 relative">
+      {/* Client info - All text will be bold in print */}
+      <div className="mt-4 space-y-2 z-10 relative print:font-bold">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-600">Client's Name</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Client's Name</label>
             <EditableField value={request.name} onChange={(field, value) => onFieldChange("name", value)} field="client name" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-600">Father's Name</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Father's Name</label>
             <EditableField value={additionalData.fatherName || ""} onChange={(field, value) => onFieldChange("fatherName", value)} field="father's name" />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-600">Contact</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Contact</label>
             <EditableField value={request.mobile} onChange={(field, value) => onFieldChange("mobile", value)} field="contact" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-600">NIC Number</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">NIC Number</label>
             <EditableField value={additionalData.nicNumber || ""} onChange={(field, value) => onFieldChange("nicNumber", value)} field="NIC number" />
           </div>
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-600">Address</label>
-          <EditableField value={additionalData.address || ""} onChange={(field, value) => onFieldChange("address", value)} field="address" multiline={true} className="h-10 overflow-y-auto" />
+          <label className="block text-sm font-bold text-gray-600 print:text-black">Address</label>
+          <EditableField value={additionalData.address || ""} onChange={(field, value) => onFieldChange("address", value)} field="address" multiline={true} className="h-12" />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-600">Area</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Area</label>
             <EditableField value={additionalData.area || ""} onChange={(field, value) => onFieldChange("area", value)} field="area" />
           </div>
           <div>
@@ -221,7 +171,7 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
                     onChange={e => onFieldChange("isRental", e.target.checked)}
                     className="w-4 h-4"
                   />
-                  <span className="ml-2 text-sm">RENT</span>
+                  <span className="ml-2 text-sm font-bold">RENT</span>
                   
                   <input 
                     type="checkbox" 
@@ -230,50 +180,50 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
                     checked={!additionalData.isRental} 
                     onChange={e => onFieldChange("isRental", !e.target.checked)}
                   />
-                  <span className="ml-2 text-sm">PURCHASE</span>
+                  <span className="ml-2 text-sm font-bold">PURCHASE</span>
                 </>
               ) : (
                 <>
                   <input type="checkbox" checked={additionalData.isRental} readOnly className="w-4 h-4" />
-                  <span className="ml-2 text-sm">RENT</span>
+                  <span className="ml-2 text-sm font-bold">RENT</span>
                   
                   <input type="checkbox" className="ml-4 w-4 h-4" checked={!additionalData.isRental} readOnly />
-                  <span className="ml-2 text-sm">PURCHASE</span>
+                  <span className="ml-2 text-sm font-bold">PURCHASE</span>
                 </>
               )}
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-600">Plot No.</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Plot No.</label>
             <EditableField value={additionalData.plotNo || ""} onChange={(field, value) => onFieldChange("plotNo", value)} field="plot number" />
           </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-1 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-600">Total Amount</label>
-            <EditableField value={totalAmount} onChange={(field, value) => onFieldChange("totalAmount", value)} field="total amount" type="number" className="font-medium" />
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Total Amount</label>
+            <EditableField value={totalAmount} onChange={(field, value) => onFieldChange("totalAmount", value)} field="total amount" type="number" className="font-bold" />
           </div>
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-600">Details</label>
-          <EditableField value={additionalData.details || ""} onChange={(field, value) => onFieldChange("details", value)} field="details" multiline={true} className="h-10 overflow-y-auto" />
+          <label className="block text-sm font-bold text-gray-600 print:text-black">Details</label>
+          <EditableField value={additionalData.details || ""} onChange={(field, value) => onFieldChange("details", value)} field="details" multiline={true} className="h-12" />
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-600">Received Amount</label>
+            <label className="block text-sm font-bold text-gray-600 print:text-black">Received Amount</label>
             <EditableField value={request.budget || 0} onChange={(field, value) => onFieldChange("budget", value)} field="received amount" type="number" className="font-bold" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-600">Balance</label>
+              <label className="block text-sm font-bold text-gray-600 print:text-black">Balance</label>
               <EditableField value={balanceAmount} field="balance" type="number" readOnly={true} onChange={onFieldChange} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600">{additionalData.isRental ? "Monthly Rent" : "Fixed Installment"}</label>
-              <EditableField value={additionalData.monthlyInstallment || 0} onChange={(field, value) => onFieldChange("monthlyInstallment", value)} field="installment" type="number" />
+              <label className="block text-sm font-bold text-gray-600 print:text-black">Monthly Rent</label>
+              <EditableField value={additionalData.monthlyInstallment || 0} onChange={(field, value) => onFieldChange("monthlyInstallment", value)} field="monthly rent" type="number" />
             </div>
           </div>
         </div>
@@ -281,45 +231,63 @@ const ReceiptTemplate: React.FC<ReceiptTemplateProps> = ({
         {request.familyMembers > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-600">Family Members</label>
+              <label className="block text-sm font-bold text-gray-600 print:text-black">Family Members</label>
               <EditableField value={request.familyMembers} onChange={(field, value) => onFieldChange("familyMembers", value)} field="family members" type="number" />
             </div>
           </div>
         )}
       </div>
 
-      {/* Note with clearer separation - Condensed */}
-      <div className="mt-4 border-t pt-3 text-xs italic">
+      {/* Note with clearer separation - Bold for print */}
+      <div className="mt-4 border-t pt-3 text-xs italic print:font-bold print:not-italic">
         <p><strong className="font-bold">NOTE:</strong> I have bought this built up/plot from BME Real Estate & Marketing through the concerned agency. I have thoroughly checked all records and terms & conditions and I am fully satisfied with them. In case of any objection, I shall not approach any court or governmental authority. I am fully responsible for any legal proceedings.</p>
       </div>
 
-      {/* Signatures - Condensed spacing */}
-      <div className="mt-4 grid grid-cols-3 gap-4 z-10 relative">
+      {/* Signatures - Bold for print */}
+      <div className="mt-4 grid grid-cols-3 gap-4 z-10 relative print:font-bold">
         <div className="border-t pt-2 text-center py-[31px]">
-          <p className="text-xs font-medium py-[30px]">Client's Signature & Thumb</p>
+          <p className="text-xs font-bold py-[30px]">Client's Signature & Thumb</p>
         </div>
         <div className="border-t pt-2 text-center">
-          <p className="text-xs font-medium py-[30px]">Witness Signature</p>
+          <p className="text-xs font-bold py-[30px]">Witness Signature</p>
         </div>
         <div className="border-t pt-2 text-center">
-          <p className="text-xs font-medium py-[30px]">Signature Agent</p>
+          <p className="text-xs font-bold py-[30px]">Signature Agent</p>
         </div>
       </div>
       
-      {/* Footer with fixed information - Condensed */}
-      <div className="mt-4 text-center z-10 relative">
-        <p className="text-xs text-gray-500">BISMILLAH BME REAL ESTATE & MARKETING</p>
-        <p className="text-xs text-gray-500">
+      {/* Footer with fixed information - Bold for print */}
+      <div className="mt-4 text-center z-10 relative print:font-bold">
+        <p className="text-xs text-gray-500 font-bold print:text-black">BISMILLAH BME REAL ESTATE & MARKETING</p>
+        <p className="text-xs text-gray-500 font-bold print:text-black">
           STREET # 20, ALLAHBAKSH GOTH, AHSANABAD, SECTOR 10, KARACHI
         </p>
         <div className="flex justify-center gap-2 mt-1">
-          <p className="text-xs">Site office: RAMZAN LATARI GOTH</p>
-          <p className="text-xs">Scheme 42 Hawkes Bay Town Karachi West</p>
+          <p className="text-xs font-bold">Site office: RAMZAN LATARI GOTH</p>
+          <p className="text-xs font-bold">Scheme 42 Hawkes Bay Town Karachi West</p>
         </div>
         <div className="mt-2 pt-1 border-t">
-          <p className="text-xs font-medium">MUHAMMAD ADNAN | 03002729083 | 03343543510</p>
+          <p className="text-xs font-bold">MUHAMMAD ADNAN | 03002729083 | 03343543510</p>
         </div>
       </div>
+
+      {/* Print-specific styles */}
+      <style jsx>{`
+        @media print {
+          .print\\:font-bold {
+            font-weight: bold !important;
+          }
+          .print\\:text-black {
+            color: black !important;
+          }
+          .print\\:shadow-none {
+            box-shadow: none !important;
+          }
+          .print\\:not-italic {
+            font-style: normal !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };

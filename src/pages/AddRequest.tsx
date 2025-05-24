@@ -27,12 +27,14 @@ const AddRequest = () => {
   const [availableProperties, setAvailableProperties] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Fetch available properties when room count changes
+  // Fetch available properties when room count or type changes
   useEffect(() => {
     const fetchProperties = async () => {
-      if (!formData.rooms) return;
+      if (!formData.rooms || !formData.type) return;
       
+      console.log("Fetching properties for:", formData.rooms, "rooms, type:", formData.type);
       setIsLoading(true);
+      
       const { data, error } = await supabase
         .from('properties')
         .select('*')
@@ -47,6 +49,7 @@ const AddRequest = () => {
         return;
       }
       
+      console.log("Found properties:", data);
       setAvailableProperties(data || []);
     };
 
@@ -287,12 +290,18 @@ const AddRequest = () => {
                     <p className="text-sm text-gray-600">{property.location}</p>
                     <div className="flex justify-between mt-2">
                       <span>{property.rooms} Room{property.rooms > 1 ? 's' : ''}</span>
-                      <span className="font-medium">₨{property.price.toLocaleString()}</span>
+                      <span className="font-medium">₨{property.price?.toLocaleString()}</span>
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
+          </div>
+        )}
+
+        {isLoading && formData.rooms && formData.type && (
+          <div className="mt-4 text-center">
+            <p className="text-gray-500">Loading available properties...</p>
           </div>
         )}
 
