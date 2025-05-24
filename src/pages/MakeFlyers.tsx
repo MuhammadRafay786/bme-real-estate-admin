@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -13,6 +12,7 @@ import { FlyerTemplate } from "@/components/flyer/FlyerTemplate";
 import { toPng } from "html-to-image";
 import { useAuth } from "@/contexts/AuthContext";
 import { jsPDF } from "jspdf";
+import { Sparkles, Upload } from "lucide-react";
 
 interface FlyerData {
   headline: string;
@@ -45,6 +45,7 @@ const MakeFlyers = () => {
   });
   
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [flyerData, setFlyerData] = useState<FlyerData | null>(null);
   const [heroImage, setHeroImage] = useState<string>("/placeholder.svg");
   const [galleryImages, setGalleryImages] = useState<string[]>(["/placeholder.svg", "/placeholder.svg", "/placeholder.svg"]);
@@ -101,6 +102,59 @@ const MakeFlyers = () => {
 
   const clearHeroImage = () => {
     setHeroImage("/placeholder.svg");
+  };
+
+  // New function to generate AI images
+  const generateAIImage = async (imageType: 'hero' | 'gallery', galleryIndex?: number) => {
+    if (!formData.propertyTitle || !formData.location) {
+      toast.error("Please fill property title and location first");
+      return;
+    }
+
+    setIsGeneratingImage(true);
+    
+    try {
+      const prompt = `
+        Professional real estate photography of a ${formData.propertyTitle.toLowerCase()} 
+        in ${formData.location}, Pakistan. Modern ${formData.propertyType === "RENT" ? "rental" : "sale"} property. 
+        ${formData.features ? `Features: ${formData.features}.` : ""} 
+        High quality, well-lit, architectural photography, clean composition, 
+        no text overlay, realistic lighting, premium property photography style.
+      `;
+
+      const response = await fetch("/api/generate-flyer-image", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ 
+          prompt,
+          width: imageType === 'hero' ? 1024 : 512,
+          height: imageType === 'hero' ? 768 : 512
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (data.success && data.image) {
+        if (imageType === 'hero') {
+          setHeroImage(data.image);
+          toast.success("Hero image generated successfully!");
+        } else if (galleryIndex !== undefined) {
+          const newGalleryImages = [...galleryImages];
+          newGalleryImages[galleryIndex] = data.image;
+          setGalleryImages(newGalleryImages);
+          toast.success("Gallery image generated successfully!");
+        }
+      } else {
+        throw new Error(data.error || "Failed to generate image");
+      }
+    } catch (error) {
+      console.error("Error generating AI image:", error);
+      toast.error("Failed to generate image. Please try again.");
+    } finally {
+      setIsGeneratingImage(false);
+    }
   };
 
   // New function to call Gemini API through Supabase Edge Function
@@ -413,43 +467,67 @@ const MakeFlyers = () => {
                   </div>
                 </div>
                 
+                {/* Enhanced Hero Image Section with AI Generation */}
                 <div className="space-y-2">
                   <Label>Hero Image</Label>
-                  <div className="flex items-center space-x-2">
-                    <div className="flex-grow">
-                      <Input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleImageUpload(e, "hero")}
-                      />
-                    </div>
-                    {heroImage !== "/placeholder.svg" && (
-                      <Button variant="outline" size="sm" onClick={clearHeroImage}>
-                        Clear
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="flex-grow">
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleImageUpload(e, "hero")}
+                        />
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => generateAIImage('hero')}
+                        disabled={isGeneratingImage}
+                        className="flex items-center space-x-1"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        <span>AI Generate</span>
                       </Button>
-                    )}
+                      {heroImage !== "/placeholder.svg" && (
+                        <Button variant="outline" size="sm" onClick={clearHeroImage}>
+                          Clear
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
                 
+                {/* Enhanced Gallery Images Section with AI Generation */}
                 <div className="space-y-2">
                   <Label>Gallery Images</Label>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     {galleryImages.map((image, index) => (
                       <div key={index} className="space-y-1">
-                        <div className="flex items-center space-x-2">
-                          <div className="flex-grow">
-                            <Input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => handleImageUpload(e, `gallery-${index}`)}
-                              size={10}
-                            />
-                          </div>
-                          {image !== "/placeholder.svg" && (
-                            <Button variant="outline" size="sm" onClick={() => clearGalleryImage(index)}>
-                              Clear
+                        <div className="flex flex-col space-y-1">
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleImageUpload(e, `gallery-${index}`)}
+                            className="text-xs"
+                          />
+                          <div className="flex space-x-1">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => generateAIImage('gallery', index)}
+                              disabled={isGeneratingImage}
+                              className="flex items-center space-x-1 text-xs px-2 py-1"
+                            >
+                              <Sparkles className="h-3 w-3" />
+                              <span>AI</span>
                             </Button>
-                          )}
+                            {image !== "/placeholder.svg" && (
+                              <Button variant="outline" size="sm" onClick={() => clearGalleryImage(index)} className="text-xs px-2 py-1">
+                                Clear
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
