@@ -7,7 +7,7 @@ interface IncomeTableProps {
 }
 
 const IncomeTable: React.FC<IncomeTableProps> = ({ records }) => {
-  const incomeRecords = records.filter(r => r.type === "INCOME");
+  const incomeRecords = records.filter(r => r.type === "income");
 
   return (
     <div className="mt-8">

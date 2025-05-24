@@ -66,11 +66,12 @@ const Finance = () => {
     }
 
     const expenseToAdd: DailyExpense = {
-      id: expenses.length ? Math.max(...expenses.map(e => e.id)) + 1 : 1,
+      id: `expense-${Date.now()}-${Math.random()}`,
       date: newExpense.date || new Date(),
       amount: Number(newExpense.amount),
       description: newExpense.description || "",
       category: newExpense.category as "OFFICE" | "MARKETING" | "TRANSPORT" | "OTHER",
+      paymentMethod: "CASH",
     };
     
     setExpenses([...expenses, expenseToAdd]);
@@ -93,14 +94,12 @@ const Finance = () => {
     }
 
     const incomeToAdd: FinanceRecord = {
-      id: records.length ? Math.max(...records.map(r => r.id)) + 1 : 1,
+      id: `income-${Date.now()}-${Math.random()}`,
       date: newIncome.date || new Date(),
       amount: Number(newIncome.amount),
       description: newIncome.description || "",
-      type: "INCOME",
+      type: "income",
       category: newIncome.category as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT",
-      paymentMethod: "CASH",
-      createdAt: new Date()
     };
     
     setRecords([...records, incomeToAdd]);
