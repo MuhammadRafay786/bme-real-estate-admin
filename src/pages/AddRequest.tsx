@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -5,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { CustomerRequest, RequestType, Source, Status } from "@/models/types";
+import { CustomerRequest, RequestType, Source, Status, Property } from "@/models/types";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -23,8 +24,28 @@ const AddRequest = () => {
     details: ""
   });
 
-  const [availableProperties, setAvailableProperties] = useState<any[]>([]);
+  const [availableProperties, setAvailableProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Load properties from localStorage
+  const loadProperties = () => {
+    const stored = localStorage.getItem('properties');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        return parsed.map((prop: any) => ({
+          ...prop,
+          id: prop.id?.toString() || `prop-${Date.now()}-${Math.random()}`,
+          createdAt: new Date(prop.createdAt),
+          updatedAt: new Date(prop.updatedAt)
+        }));
+      } catch (error) {
+        console.error("Error loading properties:", error);
+        return [];
+      }
+    }
+    return [];
+  };
 
   // Fetch available properties when room count or type changes
   useEffect(() => {
@@ -35,20 +56,22 @@ const AddRequest = () => {
       setIsLoading(true);
       
       try {
-        const { data, error } = await supabase
-          .from('properties')
-          .select('*')
-          .eq('rooms', formData.rooms)
-          .eq('status', 'AVAILABLE')
-          .eq('type', formData.type);
+        const allProperties = loadProperties();
+        console.log("All properties loaded:", allProperties);
         
-        if (error) {
-          console.error("Error fetching properties:", error);
-          setAvailableProperties([]);
-        } else {
-          console.log("Found properties:", data);
-          setAvailableProperties(data || []);
-        }
+        // Filter properties based on rooms, type, and availability
+        const filteredProperties = allProperties.filter((property: Property) => {
+          const matchesRooms = property.rooms === formData.rooms;
+          const matchesType = property.type === formData.type;
+          const isAvailable = property.isAvailable !== false && property.status === "AVAILABLE";
+          
+          console.log("Property:", property.title, "Rooms match:", matchesRooms, "Type match:", matchesType, "Available:", isAvailable);
+          
+          return matchesRooms && matchesType && isAvailable;
+        });
+        
+        console.log("Filtered properties:", filteredProperties);
+        setAvailableProperties(filteredProperties);
       } catch (error) {
         console.error("Unexpected error:", error);
         setAvailableProperties([]);
@@ -169,6 +192,7 @@ const AddRequest = () => {
               <SelectContent>
                 <SelectItem value="RENT">RENT</SelectItem>
                 <SelectItem value="PURCHASE">PURCHASE</SelectItem>
+                <SelectItem value="SALE">SALE</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -284,20 +308,42 @@ const AddRequest = () => {
 
         {/* Display Available Properties */}
         {availableProperties.length > 0 && (
-          <div className="mt-6">
-            <h3 className="text-lg font-medium mb-4 text-bme-green">Available Properties ({availableProperties.length})</h3>
+          <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <h3 className="text-lg font-medium mb-4 text-green-800">{availableProperties.length} matching properties found!</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {availableProperties.map((property) => (
-                <Card key={property.id} className="overflow-hidden border-bme-green/20 hover:border-bme-green/40 transition-colors">
+                <Card key={property.id} className="overflow-hidden border-green-200 hover:border-green-400 transition-colors bg-white">
                   <CardContent className="p-4">
-                    <h4 className="font-semibold text-bme-green">{property.title}</h4>
-                    <p className="text-sm text-gray-600 mb-2">{property.location}</p>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm bg-bme-green/10 px-2 py-1 rounded">{property.rooms} Room{property.rooms > 1 ? 's' : ''}</span>
-                      <span className="font-medium text-bme-green">₨{property.price?.toLocaleString()}</span>
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-semibold text-green-800">{property.title}</h4>
+                      <span className={`px-2 py-1 rounded text-xs font-medium ${
+                        property.type === 'RENT' ? 'bg-green-100 text-green-800' : 
+                        property.type === 'SALE' ? 'bg-blue-100 text-blue-800' : 
+                        'bg-purple-100 text-purple-800'
+                      }`}>
+                        {property.type === 'RENT' ? 'FOR RENT' : 
+                         property.type === 'SALE' ? 'FOR SALE' : 
+                         'FOR PURCHASE'}
+                      </span>
                     </div>
-                    {property.description && (
-                      <p className="text-xs text-gray-500 mt-2 line-clamp-2">{property.description}</p>
+                    <p className="text-sm text-gray-600 mb-2">{property.location}</p>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm bg-green-100 px-2 py-1 rounded">{property.rooms} Room{property.rooms > 1 ? 's' : ''}</span>
+                      <span className="font-medium text-green-700">
+                        ₨{property.price?.toLocaleString()}
+                        {property.type === 'RENT' && <span className="text-xs ml-1">per month</span>}
+                      </span>
+                    </div>
+                    {property.details && (
+                      <p className="text-xs text-gray-500 mt-2 line-clamp-2">{property.details}</p>
+                    )}
+                    {property.ownerName && (
+                      <div className="mt-2 text-xs text-gray-600">
+                        <p><span className="font-medium">Owner:</span> {property.ownerName}</p>
+                        {property.ownerContact && (
+                          <p><span className="font-medium">Contact:</span> {property.ownerContact}</p>
+                        )}
+                      </div>
                     )}
                   </CardContent>
                 </Card>
@@ -313,7 +359,7 @@ const AddRequest = () => {
         )}
 
         {!isLoading && formData.rooms && formData.type && availableProperties.length === 0 && (
-          <div className="mt-4 text-center">
+          <div className="mt-4 text-center p-4 bg-gray-50 border border-gray-200 rounded-lg">
             <p className="text-gray-500">No properties available for {formData.rooms} room(s) {formData.type.toLowerCase()}</p>
           </div>
         )}
