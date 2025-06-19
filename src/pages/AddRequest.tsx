@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -27,59 +26,54 @@ const AddRequest = () => {
   const [availableProperties, setAvailableProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Load properties from localStorage
-  const loadProperties = () => {
-    const stored = localStorage.getItem('properties');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        return parsed.map((prop: any) => ({
-          ...prop,
-          id: prop.id?.toString() || `prop-${Date.now()}-${Math.random()}`,
-          createdAt: new Date(prop.createdAt),
-          updatedAt: new Date(prop.updatedAt)
-        }));
-      } catch (error) {
-        console.error("Error loading properties:", error);
-        return [];
-      }
+  // Fetch properties from Supabase instead of localStorage
+  const fetchProperties = async () => {
+    if (!formData.rooms || !formData.type) return;
+    
+    console.log("Fetching properties for:", formData.rooms, "rooms, type:", formData.type);
+    setIsLoading(true);
+    
+    try {
+      const { data, error } = await supabase
+        .from('properties')
+        .select('*')
+        .eq('rooms', formData.rooms)
+        .eq('type', formData.type)
+        .eq('is_available', true)
+        .eq('status', 'AVAILABLE');
+      
+      if (error) throw error;
+      
+      // Transform database data to match our Property type
+      const transformedProperties: Property[] = data.map(prop => ({
+        id: prop.id,
+        title: prop.title,
+        type: prop.type as RequestType,
+        rooms: prop.rooms,
+        price: prop.price,
+        location: prop.location || "",
+        details: prop.details || "",
+        status: prop.status as Property["status"],
+        isAvailable: prop.is_available,
+        ownerName: prop.owner_name || undefined,
+        ownerContact: prop.owner_contact || undefined,
+        createdAt: new Date(prop.created_at),
+        updatedAt: new Date(prop.updated_at)
+      }));
+      
+      console.log("Fetched properties:", transformedProperties);
+      setAvailableProperties(transformedProperties);
+    } catch (error: any) {
+      console.error("Error fetching properties:", error);
+      toast.error(`Failed to fetch properties: ${error.message}`);
+      setAvailableProperties([]);
+    } finally {
+      setIsLoading(false);
     }
-    return [];
   };
 
   // Fetch available properties when room count or type changes
   useEffect(() => {
-    const fetchProperties = async () => {
-      if (!formData.rooms || !formData.type) return;
-      
-      console.log("Fetching properties for:", formData.rooms, "rooms, type:", formData.type);
-      setIsLoading(true);
-      
-      try {
-        const allProperties = loadProperties();
-        console.log("All properties loaded:", allProperties);
-        
-        // Filter properties based on rooms, type, and availability
-        const filteredProperties = allProperties.filter((property: Property) => {
-          const matchesRooms = property.rooms === formData.rooms;
-          const matchesType = property.type === formData.type;
-          const isAvailable = property.isAvailable !== false && property.status === "AVAILABLE";
-          
-          console.log("Property:", property.title, "Rooms match:", matchesRooms, "Type match:", matchesType, "Available:", isAvailable);
-          
-          return matchesRooms && matchesType && isAvailable;
-        });
-        
-        console.log("Filtered properties:", filteredProperties);
-        setAvailableProperties(filteredProperties);
-      } catch (error) {
-        console.error("Unexpected error:", error);
-        setAvailableProperties([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     fetchProperties();
   }, [formData.rooms, formData.type]);
 

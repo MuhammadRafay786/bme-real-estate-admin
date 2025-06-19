@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import PropertyCard from "@/components/PropertyCard";
@@ -17,96 +18,17 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Property, RequestType } from "@/models/types";
 import { toast } from "sonner";
-
-// Sample data for demonstration with UUID strings
-const sampleProperties: Property[] = [
-  {
-    id: "prop-1",
-    title: "2-Room Apartment",
-    type: "RENT",
-    rooms: 2,
-    price: 15000,
-    details: "2-room apartment in Sector 10, ground floor",
-    location: "Sector 10, Karachi",
-    status: "AVAILABLE",
-    createdAt: new Date("2024-04-15"),
-    updatedAt: new Date("2024-04-15"),
-    isAvailable: true,
-  },
-  {
-    id: "prop-2",
-    title: "3-Room House",
-    type: "PURCHASE",
-    rooms: 3,
-    price: 5000000,
-    details: "3-room house with garage in Hawkes Bay Town",
-    location: "Hawkes Bay Town, Karachi West",
-    status: "AVAILABLE",
-    createdAt: new Date("2024-04-20"),
-    updatedAt: new Date("2024-04-20"),
-    isAvailable: true,
-    ownerName: "Ahmed Khan",
-    ownerContact: "+92 300-1234567"
-  },
-  {
-    id: "prop-3",
-    title: "4-Room House",
-    type: "SALE",
-    rooms: 4,
-    price: 7500000,
-    details: "4-room house with garden in Allahbaksh Goth",
-    location: "Allahbaksh Goth, Karachi",
-    status: "SOLD",
-    createdAt: new Date("2024-03-10"),
-    updatedAt: new Date("2024-03-10"),
-    isAvailable: false,
-    ownerName: "Fatima Bibi",
-    ownerContact: "+92 321-7654321"
-  },
-  {
-    id: "prop-4",
-    title: "2-Room Flat",
-    type: "RENT",
-    rooms: 2,
-    price: 18000,
-    details: "2-room flat in Ramzan Latari Goth, first floor",
-    location: "Ramzan Latari Goth, Scheme 42",
-    status: "RENTED",
-    createdAt: new Date("2024-04-05"),
-    updatedAt: new Date("2024-04-05"),
-    isAvailable: false,
-  }
-];
+import { supabase } from "@/integrations/supabase/client";
 
 const Properties = () => {
-  // Load properties from localStorage or use sample data
-  const loadProperties = () => {
-    const stored = localStorage.getItem('properties');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        // Convert string dates back to Date objects and ensure string IDs
-        return parsed.map((prop: any) => ({
-          ...prop,
-          id: prop.id?.toString() || `prop-${Date.now()}-${Math.random()}`,
-          createdAt: new Date(prop.createdAt),
-          updatedAt: new Date(prop.updatedAt)
-        }));
-      } catch (error) {
-        console.error("Error loading properties:", error);
-        return sampleProperties;
-      }
-    }
-    return sampleProperties;
-  };
-  
-  const [properties, setProperties] = useState<Property[]>(loadProperties());
+  const [properties, setProperties] = useState<Property[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTypeFilter, setActiveTypeFilter] = useState<RequestType | "ALL">("ALL");
   const [availabilityFilter, setAvailabilityFilter] = useState<boolean | "ALL">("ALL");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   
   // New property form state
   const [newProperty, setNewProperty] = useState<Partial<Property>>({
@@ -119,58 +41,139 @@ const Properties = () => {
     ownerContact: "",
   });
 
-  // Save properties to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem('properties', JSON.stringify(properties));
-  }, [properties]);
-
-  const handleToggleAvailability = (id: string) => {
-    setProperties(properties.map(prop => 
-      prop.id === id ? { 
-        ...prop, 
-        isAvailable: !prop.isAvailable,
-        status: prop.isAvailable ? "RENTED" : "AVAILABLE"
-      } : prop
-    ));
+  // Fetch properties from Supabase
+  const fetchProperties = async () => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('properties')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      
+      // Transform database data to match our Property type
+      const transformedProperties: Property[] = data.map(prop => ({
+        id: prop.id,
+        title: prop.title,
+        type: prop.type as RequestType,
+        rooms: prop.rooms,
+        price: prop.price,
+        location: prop.location || "",
+        details: prop.details || "",
+        status: prop.status as Property["status"],
+        isAvailable: prop.is_available,
+        ownerName: prop.owner_name || undefined,
+        ownerContact: prop.owner_contact || undefined,
+        createdAt: new Date(prop.created_at),
+        updatedAt: new Date(prop.updated_at)
+      }));
+      
+      setProperties(transformedProperties);
+    } catch (error: any) {
+      toast.error(`Failed to load properties: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleAddProperty = () => {
-    // Add validation here
+  useEffect(() => {
+    fetchProperties();
+  }, []);
+
+  const handleToggleAvailability = async (id: string) => {
+    const property = properties.find(p => p.id === id);
+    if (!property) return;
+    
+    const newAvailability = !property.isAvailable;
+    const newStatus = newAvailability ? "AVAILABLE" : "RENTED";
+    
+    try {
+      const { error } = await supabase
+        .from('properties')
+        .update({ 
+          is_available: newAvailability,
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      setProperties(properties.map(prop => 
+        prop.id === id ? { 
+          ...prop, 
+          isAvailable: newAvailability,
+          status: newStatus
+        } : prop
+      ));
+      
+      toast.success(`Property marked as ${newAvailability ? 'available' : 'unavailable'}`);
+    } catch (error: any) {
+      toast.error(`Failed to update property: ${error.message}`);
+    }
+  };
+
+  const handleAddProperty = async () => {
     if (!newProperty.type || !newProperty.rooms || !newProperty.price) {
       toast.error("Please fill out all required fields");
       return;
     }
 
-    const newId = `prop-${Date.now()}-${Math.random()}`;
-    
-    const propertyToAdd: Property = {
-      id: newId,
-      title: `${newProperty.rooms}-Room ${newProperty.type === "RENT" ? "for Rent" : "for Sale"}`,
-      type: newProperty.type as RequestType,
-      rooms: newProperty.rooms as number,
-      price: newProperty.price as number,
-      details: newProperty.details || "",
-      location: newProperty.location || "",
-      status: newProperty.status || "AVAILABLE",
-      isAvailable: newProperty.isAvailable || true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      ownerName: newProperty.ownerName || undefined,
-      ownerContact: newProperty.ownerContact || undefined
-    };
-    
-    setProperties([...properties, propertyToAdd]);
-    toast.success("Property added successfully");
-    setIsAddDialogOpen(false);
-    
-    // Reset the form
-    setNewProperty({
-      type: "RENT",
-      rooms: 2,
-      price: 15000,
-      status: "AVAILABLE",
-      isAvailable: true,
-    });
+    try {
+      const { data, error } = await supabase
+        .from('properties')
+        .insert({
+          title: `${newProperty.rooms}-Room ${newProperty.type === "RENT" ? "for Rent" : "for Sale"}`,
+          type: newProperty.type,
+          rooms: newProperty.rooms,
+          price: newProperty.price,
+          location: newProperty.location || "",
+          details: newProperty.details || "",
+          status: newProperty.status || "AVAILABLE",
+          is_available: newProperty.isAvailable !== false,
+          owner_name: newProperty.ownerName || null,
+          owner_contact: newProperty.ownerContact || null
+        })
+        .select()
+        .single();
+      
+      if (error) throw error;
+      
+      // Add the new property to the local state
+      const newProp: Property = {
+        id: data.id,
+        title: data.title,
+        type: data.type as RequestType,
+        rooms: data.rooms,
+        price: data.price,
+        location: data.location || "",
+        details: data.details || "",
+        status: data.status as Property["status"],
+        isAvailable: data.is_available,
+        ownerName: data.owner_name || undefined,
+        ownerContact: data.owner_contact || undefined,
+        createdAt: new Date(data.created_at),
+        updatedAt: new Date(data.updated_at)
+      };
+      
+      setProperties([newProp, ...properties]);
+      toast.success("Property added successfully");
+      setIsAddDialogOpen(false);
+      
+      // Reset the form
+      setNewProperty({
+        type: "RENT",
+        rooms: 2,
+        price: 15000,
+        status: "AVAILABLE",
+        isAvailable: true,
+        ownerName: "",
+        ownerContact: "",
+      });
+    } catch (error: any) {
+      toast.error(`Failed to add property: ${error.message}`);
+    }
   };
 
   const handleEdit = (property: Property) => {
@@ -189,35 +192,69 @@ const Properties = () => {
     setIsEditDialogOpen(true);
   };
 
-  const handleUpdateProperty = () => {
+  const handleUpdateProperty = async () => {
     if (!selectedProperty) return;
     
-    const updatedProperties = properties.map(prop => 
-      prop.id === selectedProperty.id
-        ? { 
-            ...prop, 
-            type: newProperty.type as RequestType,
-            rooms: newProperty.rooms as number,
-            price: newProperty.price as number,
-            details: newProperty.details || "",
-            location: newProperty.location || "",
-            status: newProperty.status as Property["status"],
-            isAvailable: newProperty.isAvailable as boolean,
-            ownerName: newProperty.ownerName || undefined,
-            ownerContact: newProperty.ownerContact || undefined,
-            updatedAt: new Date()
-          }
-        : prop
-    );
-    
-    setProperties(updatedProperties);
-    toast.success("Property updated successfully");
-    setIsEditDialogOpen(false);
-    setSelectedProperty(null);
+    try {
+      const { error } = await supabase
+        .from('properties')
+        .update({
+          type: newProperty.type,
+          rooms: newProperty.rooms,
+          price: newProperty.price,
+          location: newProperty.location || "",
+          details: newProperty.details || "",
+          status: newProperty.status,
+          is_available: newProperty.isAvailable,
+          owner_name: newProperty.ownerName || null,
+          owner_contact: newProperty.ownerContact || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', selectedProperty.id);
+      
+      if (error) throw error;
+      
+      const updatedProperties = properties.map(prop => 
+        prop.id === selectedProperty.id
+          ? { 
+              ...prop, 
+              type: newProperty.type as RequestType,
+              rooms: newProperty.rooms as number,
+              price: newProperty.price as number,
+              details: newProperty.details || "",
+              location: newProperty.location || "",
+              status: newProperty.status as Property["status"],
+              isAvailable: newProperty.isAvailable as boolean,
+              ownerName: newProperty.ownerName || undefined,
+              ownerContact: newProperty.ownerContact || undefined,
+              updatedAt: new Date()
+            }
+          : prop
+      );
+      
+      setProperties(updatedProperties);
+      toast.success("Property updated successfully");
+      setIsEditDialogOpen(false);
+      setSelectedProperty(null);
+    } catch (error: any) {
+      toast.error(`Failed to update property: ${error.message}`);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setProperties(properties.filter(prop => prop.id !== id));
+  const handleDelete = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('properties')
+        .delete()
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      setProperties(properties.filter(prop => prop.id !== id));
+      toast.success("Property deleted successfully");
+    } catch (error: any) {
+      toast.error(`Failed to delete property: ${error.message}`);
+    }
   };
 
   const filteredProperties = properties.filter(prop => {
@@ -338,6 +375,16 @@ const Properties = () => {
       </div>
     </div>
   );
+
+  if (isLoading) {
+    return (
+      <DashboardLayout title="Properties">
+        <div className="text-center py-12">
+          <p className="text-gray-500">Loading properties...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout title="Properties">
