@@ -16,15 +16,15 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   
   // Signup form state
-  const [signupEmail, setSignupEmail] = useState("");
-  const [signupPassword, setSignupPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [isSignupLoading, setIsSignupLoading] = useState(false);
+  // const [signupEmail, setSignupEmail] = useState("");
+  // const [signupPassword, setSignupPassword] = useState("");
+  // const [confirmPassword, setConfirmPassword] = useState("");
+  // const [fullName, setFullName] = useState("");
+  // const [mobile, setMobile] = useState("");
+  // const [isSignupLoading, setIsSignupLoading] = useState(false);
   
-  const { login, signup, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+  // const { login, signup, isAuthenticated } = useAuth();
+  // const navigate = useNavigate();
 
   useEffect(() => {
     if (isAuthenticated) {
