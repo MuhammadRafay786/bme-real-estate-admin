@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -39,13 +40,12 @@ const AddRequest = () => {
         .select('*')
         .eq('rooms', formData.rooms)
         .eq('type', formData.type)
-        .eq('is_available', true)
         .eq('status', 'AVAILABLE');
       
       if (error) throw error;
       
       // Transform database data to match our Property type
-      const transformedProperties: Property[] = data.map(prop => ({
+      const transformedProperties: Property[] = (data || []).map((prop: any) => ({
         id: prop.id,
         title: prop.title,
         type: prop.type as RequestType,
@@ -54,7 +54,7 @@ const AddRequest = () => {
         location: prop.location || "",
         details: prop.details || "",
         status: prop.status as Property["status"],
-        isAvailable: prop.is_available,
+        isAvailable: prop.is_available ?? true,
         ownerName: prop.owner_name || undefined,
         ownerContact: prop.owner_contact || undefined,
         createdAt: new Date(prop.created_at),

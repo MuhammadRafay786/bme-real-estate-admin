@@ -91,7 +91,10 @@ export type Database = {
           details: string | null
           id: string
           images: string[] | null
+          is_available: boolean
           location: string | null
+          owner_contact: string | null
+          owner_name: string | null
           price: number
           rooms: number
           status: string
@@ -105,7 +108,10 @@ export type Database = {
           details?: string | null
           id?: string
           images?: string[] | null
+          is_available?: boolean
           location?: string | null
+          owner_contact?: string | null
+          owner_name?: string | null
           price?: number
           rooms?: number
           status?: string
@@ -119,7 +125,10 @@ export type Database = {
           details?: string | null
           id?: string
           images?: string[] | null
+          is_available?: boolean
           location?: string | null
+          owner_contact?: string | null
+          owner_name?: string | null
           price?: number
           rooms?: number
           status?: string

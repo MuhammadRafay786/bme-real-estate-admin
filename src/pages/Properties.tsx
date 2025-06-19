@@ -53,7 +53,7 @@ const Properties = () => {
       if (error) throw error;
       
       // Transform database data to match our Property type
-      const transformedProperties: Property[] = data.map(prop => ({
+      const transformedProperties: Property[] = (data || []).map((prop: any) => ({
         id: prop.id,
         title: prop.title,
         type: prop.type as RequestType,
@@ -62,7 +62,7 @@ const Properties = () => {
         location: prop.location || "",
         details: prop.details || "",
         status: prop.status as Property["status"],
-        isAvailable: prop.is_available,
+        isAvailable: prop.is_available ?? true,
         ownerName: prop.owner_name || undefined,
         ownerContact: prop.owner_contact || undefined,
         createdAt: new Date(prop.created_at),
@@ -150,7 +150,7 @@ const Properties = () => {
         location: data.location || "",
         details: data.details || "",
         status: data.status as Property["status"],
-        isAvailable: data.is_available,
+        isAvailable: data.is_available ?? true,
         ownerName: data.owner_name || undefined,
         ownerContact: data.owner_contact || undefined,
         createdAt: new Date(data.created_at),
