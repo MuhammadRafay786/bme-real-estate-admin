@@ -13,6 +13,7 @@ import { toPng } from "html-to-image";
 import { useAuth } from "@/contexts/AuthContext";
 import { jsPDF } from "jspdf";
 import { Sparkles, Upload } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface FlyerData {
   headline: string;
@@ -104,7 +105,7 @@ const MakeFlyers = () => {
     setHeroImage("/placeholder.svg");
   };
 
-  // New function to generate AI images
+  // Fixed function to generate AI images using Supabase edge function
   const generateAIImage = async (imageType: 'hero' | 'gallery', galleryIndex?: number) => {
     if (!formData.propertyTitle || !formData.location) {
       toast.error("Please fill property title and location first");
@@ -122,19 +123,21 @@ const MakeFlyers = () => {
         no text overlay, realistic lighting, premium property photography style.
       `;
 
-      const response = await fetch("/api/generate-flyer-image", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ 
+      console.log('Calling generate-flyer-image edge function with prompt:', prompt);
+
+      // Use Supabase edge function instead of /api/ endpoint
+      const { data, error } = await supabase.functions.invoke('generate-flyer-image', {
+        body: { 
           prompt,
           width: imageType === 'hero' ? 1024 : 512,
           height: imageType === 'hero' ? 768 : 512
-        }),
+        }
       });
 
-      const data = await response.json();
+      if (error) {
+        console.error('Supabase function error:', error);
+        throw new Error(error.message || "Failed to generate image");
+      }
       
       if (data.success && data.image) {
         if (imageType === 'hero') {
@@ -157,7 +160,7 @@ const MakeFlyers = () => {
     }
   };
 
-  // New function to call Gemini API through Supabase Edge Function
+  // Fixed function to call Gemini API through Supabase Edge Function
   const generateWithGemini = async (propertyData: any): Promise<FlyerData> => {
     try {
       const prompt = `
@@ -178,21 +181,18 @@ const MakeFlyers = () => {
         Format the response as a JSON object with keys: headline, description, design_theme, cta
       `;
 
-      // Using fetch to call Supabase Edge Function
-      const response = await fetch("/api/generate-with-gemini", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ prompt }),
+      console.log('Calling generate-with-gemini edge function');
+
+      // Use Supabase edge function instead of /api/ endpoint
+      const { data, error } = await supabase.functions.invoke('generate-with-gemini', {
+        body: { prompt }
       });
 
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
+      if (error) {
+        console.error('Supabase function error:', error);
+        throw new Error(error.message || "Failed to generate flyer content");
       }
 
-      const data = await response.json();
-      
       // Check if the response contains the expected properties
       if (!data.generatedContent) {
         throw new Error("Invalid response from AI service");
