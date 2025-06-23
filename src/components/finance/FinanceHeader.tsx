@@ -10,13 +10,24 @@ interface FinanceHeaderProps {
 
 const FinanceHeader: React.FC<FinanceHeaderProps> = ({ onAddIncome, onAddExpense }) => {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
-      <h2 className="text-2xl font-bold mb-2 sm:mb-0 text-gray-800">مالی ریکارڈ (Financial Records)</h2>
-      <div className="flex gap-3">
-        <Button className="bg-green-600 hover:bg-green-700" onClick={onAddIncome}>
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 p-4 bg-white rounded-lg border shadow-sm">
+      <div className="w-full sm:w-auto">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">مالی ریکارڈ</h2>
+        <p className="text-sm text-gray-600">Easy Khata App</p>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+        <Button 
+          className="bg-green-600 hover:bg-green-700 w-full sm:w-auto flex items-center justify-center" 
+          onClick={onAddIncome}
+          size="sm"
+        >
           <Plus className="mr-1 h-4 w-4" /> آمدن شامل کریں
         </Button>
-        <Button className="bg-red-600 hover:bg-red-700" onClick={onAddExpense}>
+        <Button 
+          className="bg-red-600 hover:bg-red-700 w-full sm:w-auto flex items-center justify-center" 
+          onClick={onAddExpense}
+          size="sm"
+        >
           <Plus className="mr-1 h-4 w-4" /> خرچ شامل کریں
         </Button>
       </div>

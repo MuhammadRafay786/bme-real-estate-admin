@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -111,7 +110,7 @@ const Finance = () => {
 
   return (
     <DashboardLayout title="آسان کھاتہ (Easy Khata)">
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto px-2 sm:px-4">
         <FinanceHeader 
           onAddIncome={() => setIsAddIncomeOpen(true)} 
           onAddExpense={() => setIsAddExpenseOpen(true)} 
@@ -128,7 +127,7 @@ const Finance = () => {
           netBalance={netBalance} 
         />
         
-        <div className="grid gap-6">
+        <div className="grid gap-4 sm:gap-6">
           <EditableIncomeTable 
             records={filteredRecords} 
             onUpdate={updateRecord}
