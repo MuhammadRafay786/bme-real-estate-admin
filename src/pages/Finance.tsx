@@ -1,19 +1,16 @@
 
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DashboardLayout from "@/components/DashboardLayout";
 import { FinanceRecord, DailyExpense } from "@/models/types";
 import { useFinanceData } from "@/hooks/useFinanceData";
-import { DailyChartDataType, CategoryChartDataType } from "@/components/finance/ChartsTab";
 
 // Component imports
 import FinanceHeader from "@/components/finance/FinanceHeader";
 import DateFilter from "@/components/finance/DateFilter";
 import FinanceCards from "@/components/finance/FinanceCards";
-import ChartsTab from "@/components/finance/ChartsTab";
-import ExpenseTable from "@/components/finance/ExpenseTable";
-import IncomeTable from "@/components/finance/IncomeTable";
+import EditableIncomeTable from "@/components/finance/EditableIncomeTable";
+import EditableExpenseTable from "@/components/finance/EditableExpenseTable";
 import AddIncomeDialog, { AddIncomeFormData } from "@/components/finance/AddIncomeDialog";
 import AddExpenseDialog, { AddExpenseFormData } from "@/components/finance/AddExpenseDialog";
 
@@ -30,14 +27,15 @@ const Finance = () => {
     netBalance,
     filteredRecords,
     filteredExpenses,
-    dailyData,
-    categoryData,
+    updateRecord,
+    deleteRecord,
+    updateExpense,
+    deleteExpense,
   } = useFinanceData();
 
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
-  // Update form states to use the correct interface types
   const [newExpense, setNewExpense] = useState<AddExpenseFormData>({
     date: selectedDate,
     amount: 0,
@@ -45,7 +43,6 @@ const Finance = () => {
     category: "OTHER"
   });
 
-  // Update form states to use the correct interface types
   const [newIncome, setNewIncome] = useState<AddIncomeFormData>({
     date: selectedDate,
     amount: 0,
@@ -53,7 +50,6 @@ const Finance = () => {
     category: "OTHER"
   });
   
-  // Update form date when selected date changes
   useEffect(() => {
     setNewExpense(prev => ({ ...prev, date: selectedDate }));
     setNewIncome(prev => ({ ...prev, date: selectedDate }));
@@ -78,7 +74,6 @@ const Finance = () => {
     setIsAddExpenseOpen(false);
     toast.success("Expense added successfully");
     
-    // Reset form with proper typing
     setNewExpense({
       date: selectedDate,
       amount: 0,
@@ -106,7 +101,6 @@ const Finance = () => {
     setIsAddIncomeOpen(false);
     toast.success("Income added successfully");
     
-    // Reset form with proper typing
     setNewIncome({
       date: selectedDate,
       amount: 0,
@@ -116,52 +110,38 @@ const Finance = () => {
   };
 
   return (
-    <DashboardLayout title="Finance Dashboard">
-      <FinanceHeader 
-        onAddIncome={() => setIsAddIncomeOpen(true)} 
-        onAddExpense={() => setIsAddExpenseOpen(true)} 
-      />
-      
-      <DateFilter 
-        selectedDate={selectedDate} 
-        onSelectDate={setSelectedDate} 
-      />
-
-      <FinanceCards 
-        totalIncome={totalIncome} 
-        totalExpense={totalExpense} 
-        netBalance={netBalance} 
-      />
-      
-      <Tabs defaultValue="daily" className="space-y-8">
-        <TabsList>
-          <TabsTrigger value="daily">Daily Summary</TabsTrigger>
-          <TabsTrigger value="category">By Category</TabsTrigger>
-          <TabsTrigger value="expenses">Daily Expenses</TabsTrigger>
-        </TabsList>
+    <DashboardLayout title="آسان کھاتہ (Easy Khata)">
+      <div className="space-y-6">
+        <FinanceHeader 
+          onAddIncome={() => setIsAddIncomeOpen(true)} 
+          onAddExpense={() => setIsAddExpenseOpen(true)} 
+        />
         
-        <TabsContent value="daily" className="space-y-4">
-          <ChartsTab 
-            activeValue="daily" 
-            dailyData={dailyData} 
-            categoryData={categoryData} 
-          />
-        </TabsContent>
-        
-        <TabsContent value="category" className="space-y-4">
-          <ChartsTab 
-            activeValue="category" 
-            dailyData={dailyData} 
-            categoryData={categoryData} 
-          />
-        </TabsContent>
+        <DateFilter 
+          selectedDate={selectedDate} 
+          onSelectDate={setSelectedDate} 
+        />
 
-        <TabsContent value="expenses" className="space-y-4">
-          <ExpenseTable expenses={filteredExpenses} />
-        </TabsContent>
-      </Tabs>
-      
-      <IncomeTable records={filteredRecords} />
+        <FinanceCards 
+          totalIncome={totalIncome} 
+          totalExpense={totalExpense} 
+          netBalance={netBalance} 
+        />
+        
+        <div className="grid gap-6">
+          <EditableIncomeTable 
+            records={filteredRecords} 
+            onUpdate={updateRecord}
+            onDelete={deleteRecord}
+          />
+          
+          <EditableExpenseTable 
+            expenses={filteredExpenses} 
+            onUpdate={updateExpense}
+            onDelete={deleteExpense}
+          />
+        </div>
+      </div>
       
       <AddIncomeDialog
         isOpen={isAddIncomeOpen}

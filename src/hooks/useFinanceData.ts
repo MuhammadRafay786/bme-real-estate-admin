@@ -4,73 +4,9 @@ import { addDays, startOfDay, endOfDay, format } from "date-fns";
 import { FinanceRecord, DailyExpense } from "@/models/types";
 import { DailyChartDataType, CategoryChartDataType } from "@/components/finance/ChartsTab";
 
-// Sample finance records for demonstration
-const sampleRecords: FinanceRecord[] = [
-  {
-    id: "1",
-    date: new Date(),
-    amount: 25000,
-    description: "Commission from property sale",
-    type: "income", // Changed to lowercase
-    category: "COMMISSION",
-  },
-  {
-    id: "2",
-    date: new Date(),
-    amount: 5000,
-    description: "Office rent",
-    type: "expense", // Changed to lowercase
-    category: "OFFICE",
-  },
-  {
-    id: "3",
-    date: addDays(new Date(), -1),
-    amount: 10000,
-    description: "Advance payment",
-    type: "income", // Changed to lowercase
-    category: "ADVANCE",
-  },
-  {
-    id: "4",
-    date: addDays(new Date(), -2),
-    amount: 2000,
-    description: "Marketing expenses",
-    type: "expense", // Changed to lowercase
-    category: "MARKETING",
-  },
-];
-
-// Sample daily expenses
-const sampleExpenses: DailyExpense[] = [
-  {
-    id: "1",
-    date: new Date(),
-    amount: 500,
-    description: "Coffee and snacks",
-    category: "OFFICE",
-    paymentMethod: "CASH",
-  },
-  {
-    id: "2",
-    date: new Date(),
-    amount: 1200,
-    description: "Fuel",
-    category: "TRANSPORT",
-    paymentMethod: "CASH",
-  },
-  {
-    id: "3",
-    date: addDays(new Date(), -1),
-    amount: 300,
-    description: "Office supplies",
-    category: "OFFICE",
-    paymentMethod: "CASH",
-  },
-];
-
 export const useFinanceData = () => {
-  const [records, setRecords] = useState<FinanceRecord[]>(sampleRecords);
-  const [expenses, setExpenses] = useState<DailyExpense[]>(sampleExpenses);
+  const [records, setRecords] = useState<FinanceRecord[]>([]);
+  const [expenses, setExpenses] = useState<DailyExpense[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   
   // Filter records and expenses based on the selected date
@@ -86,11 +22,11 @@ export const useFinanceData = () => {
   
   // Calculate totals
   const totalIncome = filteredRecords
-    .filter(record => record.type === "income") // Changed to lowercase
+    .filter(record => record.type === "income")
     .reduce((sum, record) => sum + record.amount, 0);
   
   const totalExpense = filteredRecords
-    .filter(record => record.type === "expense") // Changed to lowercase
+    .filter(record => record.type === "expense")
     .reduce((sum, record) => sum + record.amount, 0) +
     filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0);
   
@@ -109,11 +45,11 @@ export const useFinanceData = () => {
       const dayEnd = endOfDay(day);
       
       const dayIncome = records
-        .filter(r => r.date >= dayStart && r.date <= dayEnd && r.type === "income") // Changed to lowercase
+        .filter(r => r.date >= dayStart && r.date <= dayEnd && r.type === "income")
         .reduce((sum, r) => sum + r.amount, 0);
       
       const recordExpense = records
-        .filter(r => r.date >= dayStart && r.date <= dayEnd && r.type === "expense") // Changed to lowercase
+        .filter(r => r.date >= dayStart && r.date <= dayEnd && r.type === "expense")
         .reduce((sum, r) => sum + r.amount, 0);
       
       const dailyExpense = expenses
@@ -133,7 +69,7 @@ export const useFinanceData = () => {
     
     // Generate category data
     const incomeCategories = records
-      .filter(r => r.type === "income") // Changed to lowercase
+      .filter(r => r.type === "income")
       .reduce((acc: Record<string, number>, record) => {
         const category = record.category;
         acc[category] = (acc[category] || 0) + record.amount;
@@ -141,7 +77,7 @@ export const useFinanceData = () => {
       }, {});
     
     const expenseCategories = records
-      .filter(r => r.type === "expense") // Changed to lowercase
+      .filter(r => r.type === "expense")
       .reduce((acc: Record<string, number>, record) => {
         const category = record.category;
         acc[category] = (acc[category] || 0) + record.amount;
@@ -166,6 +102,26 @@ export const useFinanceData = () => {
     
     setCategoryData([...incomeCategoryData, ...expenseCategoryData]);
   }, [records, expenses]);
+
+  const updateRecord = (id: string, updatedRecord: Partial<FinanceRecord>) => {
+    setRecords(prev => prev.map(record => 
+      record.id === id ? { ...record, ...updatedRecord } : record
+    ));
+  };
+
+  const deleteRecord = (id: string) => {
+    setRecords(prev => prev.filter(record => record.id !== id));
+  };
+
+  const updateExpense = (id: string, updatedExpense: Partial<DailyExpense>) => {
+    setExpenses(prev => prev.map(expense => 
+      expense.id === id ? { ...expense, ...updatedExpense } : expense
+    ));
+  };
+
+  const deleteExpense = (id: string) => {
+    setExpenses(prev => prev.filter(expense => expense.id !== id));
+  };
   
   return {
     records,
@@ -181,5 +137,9 @@ export const useFinanceData = () => {
     filteredExpenses,
     dailyData,
     categoryData,
+    updateRecord,
+    deleteRecord,
+    updateExpense,
+    deleteExpense,
   };
 };
