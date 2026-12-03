@@ -1,7 +1,0 @@
-project_id = "qfimvmduscnuibfdowhv"
-
-[functions.generate-with-gemini]
-verify_jwt = false
-
-[functions.generate-flyer-image]
-verify_jwt = false
