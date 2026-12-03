@@ -13,7 +13,7 @@ import { toPng } from "html-to-image";
 import { useAuth } from "@/contexts/AuthContext";
 import { jsPDF } from "jspdf";
 import { Sparkles, Upload } from "lucide-react";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 
 interface FlyerData {
   headline: string;
@@ -105,7 +105,7 @@ const MakeFlyers = () => {
     setHeroImage("/placeholder.svg");
   };
 
-  // Fixed function to generate AI images using Supabase edge function
+  // Fixed function to generate AI images using BME API edge function
   const generateAIImage = async (imageType: 'hero' | 'gallery', galleryIndex?: number) => {
     if (!formData.propertyTitle || !formData.location) {
       toast.error("Please fill property title and location first");
@@ -125,8 +125,8 @@ const MakeFlyers = () => {
 
       console.log('Calling generate-flyer-image edge function with prompt:', prompt);
 
-      // Use Supabase edge function instead of /api/ endpoint
-      const { data, error } = await supabase.functions.invoke('generate-flyer-image', {
+      // Use BME API edge function instead of /api/ endpoint
+      const { data, error } = await bmeApi.functions.invoke('generate-flyer-image', {
         body: { 
           prompt,
           width: imageType === 'hero' ? 1024 : 512,
@@ -135,7 +135,7 @@ const MakeFlyers = () => {
       });
 
       if (error) {
-        console.error('Supabase function error:', error);
+        console.error('BME API function error:', error);
         throw new Error(error.message || "Failed to generate image");
       }
       
@@ -160,7 +160,7 @@ const MakeFlyers = () => {
     }
   };
 
-  // Fixed function to call Gemini API through Supabase Edge Function
+  // Fixed function to call Gemini API through BME API Edge Function
   const generateWithGemini = async (propertyData: any): Promise<FlyerData> => {
     try {
       const prompt = `
@@ -183,13 +183,13 @@ const MakeFlyers = () => {
 
       console.log('Calling generate-with-gemini edge function');
 
-      // Use Supabase edge function instead of /api/ endpoint
-      const { data, error } = await supabase.functions.invoke('generate-with-gemini', {
+      // Use BME API edge function instead of /api/ endpoint
+      const { data, error } = await bmeApi.functions.invoke('generate-with-gemini', {
         body: { prompt }
       });
 
       if (error) {
-        console.error('Supabase function error:', error);
+        console.error('BME API function error:', error);
         throw new Error(error.message || "Failed to generate flyer content");
       }
 
