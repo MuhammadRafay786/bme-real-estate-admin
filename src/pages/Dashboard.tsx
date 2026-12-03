@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CustomerRequest, RequestType, Source, Status } from "@/models/types";
 import CustomerRequestCard from "@/components/CustomerRequestCard";
 import { toast } from "sonner";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 
 const Dashboard = () => {
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
@@ -22,13 +22,13 @@ const Dashboard = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<CustomerRequest>>({});
   
-  // Fetch customer requests from Supabase
+  // Fetch customer requests from BME API
   useEffect(() => {
     async function fetchRequests() {
       setIsLoading(true);
       
       try {
-        const { data, error } = await supabase
+        const { data, error } = await bmeApi
           .from('customer_requests')
           .select('*')
           .order('created_at', { ascending: false });
@@ -97,7 +97,7 @@ const Dashboard = () => {
   
   const handleDelete = async (id: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await bmeApi
         .from('customer_requests')
         .delete()
         .eq('id', id);
@@ -115,7 +115,7 @@ const Dashboard = () => {
     if (!editForm.id) return;
     
     try {
-      const { error } = await supabase
+      const { error } = await bmeApi
         .from('customer_requests')
         .update({
           name: editForm.name,
@@ -148,7 +148,7 @@ const Dashboard = () => {
   
   const handleStatusChange = async (id: string, status: Status) => {
     try {
-      const { error } = await supabase
+      const { error } = await bmeApi
         .from('customer_requests')
         .update({
           status,
