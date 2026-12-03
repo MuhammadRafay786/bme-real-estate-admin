@@ -10,7 +10,7 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { CustomerRequest } from "@/models/types";
 import ReceiptTemplate from "@/components/ReceiptTemplate";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/backend";
 
 const Receipt = () => {
   const { id } = useParams<{ id: string }>();
