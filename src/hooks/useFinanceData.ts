@@ -1,145 +1,70 @@
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { addDays, startOfDay, endOfDay, format } from "date-fns";
 import { FinanceRecord, DailyExpense } from "@/models/types";
 import { DailyChartDataType, CategoryChartDataType } from "@/components/finance/ChartsTab";
+import { supabase } from "@/lib/backend";
 
-export const useFinanceData = () => {
-  const [records, setRecords] = useState<FinanceRecord[]>([]);
-  const [expenses, setExpenses] = useState<DailyExpense[]>([]);
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  
-  // Filter records and expenses based on the selected date
-  const filteredRecords = records.filter(record => 
-    record.date >= startOfDay(selectedDate) && 
-    record.date <= endOfDay(selectedDate)
-  );
-  
-  const filteredExpenses = expenses.filter(expense => 
-    expense.date >= startOfDay(selectedDate) && 
-    expense.date <= endOfDay(selectedDate)
-  );
-  
-  // Calculate totals
-  const totalIncome = filteredRecords
-    .filter(record => record.type === "income")
-    .reduce((sum, record) => sum + record.amount, 0);
-  
-  const totalExpense = filteredRecords
-    .filter(record => record.type === "expense")
-    .reduce((sum, record) => sum + record.amount, 0) +
-    filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0);
-  
-  const netBalance = totalIncome - totalExpense;
-  
-  // Prepare data for charts
-  const [dailyData, setDailyData] = useState<DailyChartDataType[]>([]);
-  const [categoryData, setCategoryData] = useState<CategoryChartDataType[]>([]);
-  
-  useEffect(() => {
-    // Generate daily chart data for the past week
-    const dailyChartData: DailyChartDataType[] = [];
-    for (let i = -6; i <= 0; i++) {
-      const day = addDays(new Date(), i);
-      const dayStart = startOfDay(day);
-      const dayEnd = endOfDay(day);
-      
-      const dayIncome = records
-        .filter(r => r.date >= dayStart && r.date <= dayEnd && r.type === "income")
-        .reduce((sum, r) => sum + r.amount, 0);
-      
-      const recordExpense = records
-        .filter(r => r.date >= dayStart && r.date <= dayEnd && r.type === "expense")
-        .reduce((sum, r) => sum + r.amount, 0);
-      
-      const dailyExpense = expenses
-        .filter(e => e.date >= dayStart && e.date <= dayEnd)
-        .reduce((sum, e) => sum + e.amount, 0);
-      
-      const totalDayExpense = recordExpense + dailyExpense;
-      
-      dailyChartData.push({
-        name: format(day, "EEE"),
-        income: dayIncome,
-        expense: totalDayExpense,
-        balance: dayIncome - totalDayExpense,
-      });
+const toFinanceRecord=(row:any):FinanceRecord=>({...row,date:new Date(row.date),type:row.type});
+const toDailyExpense=(row:any):DailyExpense=>({...row,date:new Date(row.date),paymentMethod:row.payment_method||"Cash"});
+export const useFinanceData=()=>{
+  const [records,setRecords]=useState<FinanceRecord[]>([]);
+  const [expenses,setExpenses]=useState<DailyExpense[]>([]);
+  const [selectedDate,setSelectedDate]=useState<Date>(new Date());
+  const [dailyData,setDailyData]=useState<DailyChartDataType[]>([]);
+  const [categoryData,setCategoryData]=useState<CategoryChartDataType[]>([]);
+  const [loading,setLoading]=useState(true);
+  const refresh=useCallback(async()=>{
+    setLoading(true);
+    const [incomeResult,expenseResult]=await Promise.all([
+      supabase.from("finance_records").select("*").order("date",{ascending:false}),
+      supabase.from("daily_expenses").select("*").order("date",{ascending:false})
+    ]);
+    if(incomeResult.error)console.error("Finance records load failed",incomeResult.error);
+    if(expenseResult.error)console.error("Daily expenses load failed",expenseResult.error);
+    setRecords((incomeResult.data||[]).map(toFinanceRecord));
+    setExpenses((expenseResult.data||[]).map(toDailyExpense));
+    setLoading(false);
+  },[]);
+  useEffect(()=>{void refresh();},[refresh]);
+  const filteredRecords=records.filter(r=>r.date>=startOfDay(selectedDate)&&r.date<=endOfDay(selectedDate));
+  const filteredExpenses=expenses.filter(e=>e.date>=startOfDay(selectedDate)&&e.date<=endOfDay(selectedDate));
+  const totalIncome=filteredRecords.filter(r=>r.type==="income").reduce((s,r)=>s+r.amount,0);
+  const totalExpense=filteredRecords.filter(r=>r.type==="expense").reduce((s,r)=>s+r.amount,0)+filteredExpenses.reduce((s,e)=>s+e.amount,0);
+  const netBalance=totalIncome-totalExpense;
+  useEffect(()=>{
+    const daily:DailyChartDataType[]=[];
+    for(let i=-6;i<=0;i++){
+      const day=addDays(new Date(),i),from=startOfDay(day),to=endOfDay(day);
+      const income=records.filter(r=>r.date>=from&&r.date<=to&&r.type==="income").reduce((s,r)=>s+r.amount,0);
+      const recordExpense=records.filter(r=>r.date>=from&&r.date<=to&&r.type==="expense").reduce((s,r)=>s+r.amount,0);
+      const dailyExpense=expenses.filter(e=>e.date>=from&&e.date<=to).reduce((s,e)=>s+e.amount,0);
+      daily.push({name:format(day,"EEE"),income,expense:recordExpense+dailyExpense,balance:income-recordExpense-dailyExpense});
     }
-    setDailyData(dailyChartData);
-    
-    // Generate category data
-    const incomeCategories = records
-      .filter(r => r.type === "income")
-      .reduce((acc: Record<string, number>, record) => {
-        const category = record.category;
-        acc[category] = (acc[category] || 0) + record.amount;
-        return acc;
-      }, {});
-    
-    const expenseCategories = records
-      .filter(r => r.type === "expense")
-      .reduce((acc: Record<string, number>, record) => {
-        const category = record.category;
-        acc[category] = (acc[category] || 0) + record.amount;
-        return acc;
-      }, {});
-    
-    // Add daily expenses to expense categories
-    expenses.forEach(expense => {
-      const category = expense.category;
-      expenseCategories[category] = (expenseCategories[category] || 0) + expense.amount;
-    });
-    
-    const incomeCategoryData = Object.entries(incomeCategories).map(([name, value]) => ({
-      name: `Income: ${name}`,
-      value,
-    }));
-    
-    const expenseCategoryData = Object.entries(expenseCategories).map(([name, value]) => ({
-      name: `Expense: ${name}`,
-      value,
-    }));
-    
-    setCategoryData([...incomeCategoryData, ...expenseCategoryData]);
-  }, [records, expenses]);
-
-  const updateRecord = (id: string, updatedRecord: Partial<FinanceRecord>) => {
-    setRecords(prev => prev.map(record => 
-      record.id === id ? { ...record, ...updatedRecord } : record
-    ));
+    setDailyData(daily);
+    const grouped:Record<string,number>={};
+    records.forEach(r=>{const key=`${r.type==="income"?"Income":"Expense"}: ${r.category}`;grouped[key]=(grouped[key]||0)+r.amount;});
+    expenses.forEach(e=>{const key=`Expense: ${e.category}`;grouped[key]=(grouped[key]||0)+e.amount;});
+    setCategoryData(Object.entries(grouped).map(([name,value])=>({name,value})));
+  },[records,expenses]);
+  const addRecord=async(record:FinanceRecord)=>{
+    const {data,error}=await supabase.from("finance_records").insert({amount:record.amount,description:record.description,category:record.category,date:record.date.toISOString(),type:record.type}).select().single();
+    if(error)throw new Error(error.message);if(data)setRecords(prev=>[toFinanceRecord(data),...prev]);
   };
-
-  const deleteRecord = (id: string) => {
-    setRecords(prev => prev.filter(record => record.id !== id));
+  const addExpense=async(expense:DailyExpense)=>{
+    const {data,error}=await supabase.from("daily_expenses").insert({amount:expense.amount,description:expense.description,category:expense.category,date:expense.date.toISOString(),payment_method:expense.paymentMethod}).select().single();
+    if(error)throw new Error(error.message);if(data)setExpenses(prev=>[toDailyExpense(data),...prev]);
   };
-
-  const updateExpense = (id: string, updatedExpense: Partial<DailyExpense>) => {
-    setExpenses(prev => prev.map(expense => 
-      expense.id === id ? { ...expense, ...updatedExpense } : expense
-    ));
+  const updateRecord=async(id:string,patch:Partial<FinanceRecord>)=>{
+    const values:any={...patch};if(values.date instanceof Date)values.date=values.date.toISOString();
+    const {error}=await supabase.from("finance_records").update(values).eq("id",id);if(error)throw new Error(error.message);
+    setRecords(prev=>prev.map(r=>r.id===id?{...r,...patch}:r));
   };
-
-  const deleteExpense = (id: string) => {
-    setExpenses(prev => prev.filter(expense => expense.id !== id));
+  const deleteRecord=async(id:string)=>{const {error}=await supabase.from("finance_records").delete().eq("id",id);if(error)throw new Error(error.message);setRecords(prev=>prev.filter(r=>r.id!==id));};
+  const updateExpense=async(id:string,patch:Partial<DailyExpense>)=>{
+    const values:any={...patch};if(values.date instanceof Date)values.date=values.date.toISOString();if("paymentMethod"in values){values.payment_method=values.paymentMethod;delete values.paymentMethod;}
+    const {error}=await supabase.from("daily_expenses").update(values).eq("id",id);if(error)throw new Error(error.message);
+    setExpenses(prev=>prev.map(e=>e.id===id?{...e,...patch}:e));
   };
-  
-  return {
-    records,
-    setRecords,
-    expenses,
-    setExpenses,
-    selectedDate,
-    setSelectedDate,
-    totalIncome,
-    totalExpense,
-    netBalance,
-    filteredRecords,
-    filteredExpenses,
-    dailyData,
-    categoryData,
-    updateRecord,
-    deleteRecord,
-    updateExpense,
-    deleteExpense,
-  };
+  const deleteExpense=async(id:string)=>{const {error}=await supabase.from("daily_expenses").delete().eq("id",id);if(error)throw new Error(error.message);setExpenses(prev=>prev.filter(e=>e.id!==id));};
+  return {records,setRecords,expenses,setExpenses,selectedDate,setSelectedDate,totalIncome,totalExpense,netBalance,filteredRecords,filteredExpenses,dailyData,categoryData,updateRecord,deleteRecord,updateExpense,deleteExpense,addRecord,addExpense,loading,refresh};
 };
