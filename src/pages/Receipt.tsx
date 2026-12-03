@@ -10,7 +10,7 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { CustomerRequest } from "@/models/types";
 import ReceiptTemplate from "@/components/ReceiptTemplate";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 
 const Receipt = () => {
   const { id } = useParams<{ id: string }>();
@@ -47,7 +47,7 @@ const Receipt = () => {
   // Generate a receipt number
   const [receiptNumber, setReceiptNumber] = useState(getReceiptNumber());
   
-  // Load request from Supabase
+  // Load request from BME API
   useEffect(() => {
     async function fetchRequest() {
       if (!id) {
@@ -74,7 +74,7 @@ const Receipt = () => {
       setIsLoading(true);
       
       try {
-        const { data, error } = await supabase
+        const { data, error } = await bmeApi
           .from('customer_requests')
           .select('*')
           .eq('id', id)
@@ -155,7 +155,7 @@ const Receipt = () => {
     
     try {
       // Insert into receipts table
-      const { data, error } = await supabase
+      const { data, error } = await bmeApi
         .from('receipts')
         .insert({
           receipt_number: receiptNumber,
