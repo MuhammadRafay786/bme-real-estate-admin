@@ -13,7 +13,7 @@ import { toPng } from "html-to-image";
 import { useAuth } from "@/contexts/AuthContext";
 import { jsPDF } from "jspdf";
 import { Sparkles, Upload } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/backend";
 
 interface FlyerData {
   headline: string;
