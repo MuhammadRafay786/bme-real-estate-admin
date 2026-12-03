@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CustomerRequest, RequestType, Source, Status } from "@/models/types";
 import CustomerRequestCard from "@/components/CustomerRequestCard";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/backend";
 
 const Dashboard = () => {
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
