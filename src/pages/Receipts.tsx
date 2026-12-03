@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerRequest } from "@/models/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 import { toast } from "sonner";
 
 const Receipts = () => {
@@ -17,13 +17,13 @@ const Receipts = () => {
   const [selectedRequestId, setSelectedRequestId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   
-  // Load requests from Supabase
+  // Load requests from BME API
   useEffect(() => {
     async function fetchRequests() {
       setIsLoading(true);
       
       try {
-        const { data, error } = await supabase
+        const { data, error } = await bmeApi
           .from('customer_requests')
           .select('*')
           .order('created_at', { ascending: false });
