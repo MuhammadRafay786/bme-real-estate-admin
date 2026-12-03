@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Property, RequestType } from "@/models/types";
 import { toast } from "sonner";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 
 const Properties = () => {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -41,11 +41,11 @@ const Properties = () => {
     ownerContact: "",
   });
 
-  // Fetch properties from Supabase
+  // Fetch properties from BME API
   const fetchProperties = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await bmeApi
         .from('properties')
         .select('*')
         .order('created_at', { ascending: false });
@@ -89,7 +89,7 @@ const Properties = () => {
     const newStatus = newAvailability ? "AVAILABLE" : "RENTED";
     
     try {
-      const { error } = await supabase
+      const { error } = await bmeApi
         .from('properties')
         .update({ 
           is_available: newAvailability,
@@ -121,7 +121,7 @@ const Properties = () => {
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await bmeApi
         .from('properties')
         .insert({
           title: `${newProperty.rooms}-Room ${newProperty.type === "RENT" ? "for Rent" : "for Sale"}`,
@@ -196,7 +196,7 @@ const Properties = () => {
     if (!selectedProperty) return;
     
     try {
-      const { error } = await supabase
+      const { error } = await bmeApi
         .from('properties')
         .update({
           type: newProperty.type,
@@ -243,7 +243,7 @@ const Properties = () => {
 
   const handleDelete = async (id: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await bmeApi
         .from('properties')
         .delete()
         .eq('id', id);
