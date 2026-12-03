@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { CustomerRequest, RequestType, Source, Status, Property } from "@/models/types";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 import { Card, CardContent } from "@/components/ui/card";
 
 const AddRequest = () => {
@@ -27,7 +27,7 @@ const AddRequest = () => {
   const [availableProperties, setAvailableProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Fetch properties from Supabase instead of localStorage
+  // Fetch properties from BME API instead of localStorage
   const fetchProperties = async () => {
     if (!formData.rooms || !formData.type) return;
     
@@ -35,7 +35,7 @@ const AddRequest = () => {
     setIsLoading(true);
     
     try {
-      const { data, error } = await supabase
+      const { data, error } = await bmeApi
         .from('properties')
         .select('*')
         .eq('rooms', formData.rooms)
@@ -103,7 +103,7 @@ const AddRequest = () => {
     setIsLoading(true);
     
     try {
-      const { data, error } = await supabase
+      const { data, error } = await bmeApi
         .from('customer_requests')
         .insert({
           name: formData.name,
