@@ -29,7 +29,7 @@ async function authRequest(path:string,body?:unknown){
   const response=await fetch(path,{method:body===undefined?"GET":"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
   const data=await response.json(); if(!response.ok)throw new Error(data.error||"Authentication failed"); return data;
 }
-export const supabase={
+export const bmeApi={
   from:(table:string)=>new QueryBuilder(table),
   auth:{
     getSession:async()=>{try{const data=await authRequest("/api/auth/me");return {data:{session:data.user?{user:data.user}:null},error:null};}catch(error){return {data:{session:null},error};}},
