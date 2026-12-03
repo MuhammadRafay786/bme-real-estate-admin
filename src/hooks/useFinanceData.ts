@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { addDays, startOfDay, endOfDay, format } from "date-fns";
 import { FinanceRecord, DailyExpense } from "@/models/types";
 import { DailyChartDataType, CategoryChartDataType } from "@/components/finance/ChartsTab";
-import { supabase } from "@/lib/backend";
+import { bmeApi } from "@/lib/backend";
 
 const toFinanceRecord=(row:any):FinanceRecord=>({...row,date:new Date(row.date),type:row.type});
 const toDailyExpense=(row:any):DailyExpense=>({...row,date:new Date(row.date),paymentMethod:row.payment_method||"Cash"});
@@ -16,8 +16,8 @@ export const useFinanceData=()=>{
   const refresh=useCallback(async()=>{
     setLoading(true);
     const [incomeResult,expenseResult]=await Promise.all([
-      supabase.from("finance_records").select("*").order("date",{ascending:false}),
-      supabase.from("daily_expenses").select("*").order("date",{ascending:false})
+      bmeApi.from("finance_records").select("*").order("date",{ascending:false}),
+      bmeApi.from("daily_expenses").select("*").order("date",{ascending:false})
     ]);
     if(incomeResult.error)console.error("Finance records load failed",incomeResult.error);
     if(expenseResult.error)console.error("Daily expenses load failed",expenseResult.error);
@@ -47,24 +47,24 @@ export const useFinanceData=()=>{
     setCategoryData(Object.entries(grouped).map(([name,value])=>({name,value})));
   },[records,expenses]);
   const addRecord=async(record:FinanceRecord)=>{
-    const {data,error}=await supabase.from("finance_records").insert({amount:record.amount,description:record.description,category:record.category,date:record.date.toISOString(),type:record.type}).select().single();
+    const {data,error}=await bmeApi.from("finance_records").insert({amount:record.amount,description:record.description,category:record.category,date:record.date.toISOString(),type:record.type}).select().single();
     if(error)throw new Error(error.message);if(data)setRecords(prev=>[toFinanceRecord(data),...prev]);
   };
   const addExpense=async(expense:DailyExpense)=>{
-    const {data,error}=await supabase.from("daily_expenses").insert({amount:expense.amount,description:expense.description,category:expense.category,date:expense.date.toISOString(),payment_method:expense.paymentMethod}).select().single();
+    const {data,error}=await bmeApi.from("daily_expenses").insert({amount:expense.amount,description:expense.description,category:expense.category,date:expense.date.toISOString(),payment_method:expense.paymentMethod}).select().single();
     if(error)throw new Error(error.message);if(data)setExpenses(prev=>[toDailyExpense(data),...prev]);
   };
   const updateRecord=async(id:string,patch:Partial<FinanceRecord>)=>{
     const values:any={...patch};if(values.date instanceof Date)values.date=values.date.toISOString();
-    const {error}=await supabase.from("finance_records").update(values).eq("id",id);if(error)throw new Error(error.message);
+    const {error}=await bmeApi.from("finance_records").update(values).eq("id",id);if(error)throw new Error(error.message);
     setRecords(prev=>prev.map(r=>r.id===id?{...r,...patch}:r));
   };
-  const deleteRecord=async(id:string)=>{const {error}=await supabase.from("finance_records").delete().eq("id",id);if(error)throw new Error(error.message);setRecords(prev=>prev.filter(r=>r.id!==id));};
+  const deleteRecord=async(id:string)=>{const {error}=await bmeApi.from("finance_records").delete().eq("id",id);if(error)throw new Error(error.message);setRecords(prev=>prev.filter(r=>r.id!==id));};
   const updateExpense=async(id:string,patch:Partial<DailyExpense>)=>{
     const values:any={...patch};if(values.date instanceof Date)values.date=values.date.toISOString();if("paymentMethod"in values){values.payment_method=values.paymentMethod;delete values.paymentMethod;}
-    const {error}=await supabase.from("daily_expenses").update(values).eq("id",id);if(error)throw new Error(error.message);
+    const {error}=await bmeApi.from("daily_expenses").update(values).eq("id",id);if(error)throw new Error(error.message);
     setExpenses(prev=>prev.map(e=>e.id===id?{...e,...patch}:e));
   };
-  const deleteExpense=async(id:string)=>{const {error}=await supabase.from("daily_expenses").delete().eq("id",id);if(error)throw new Error(error.message);setExpenses(prev=>prev.filter(e=>e.id!==id));};
+  const deleteExpense=async(id:string)=>{const {error}=await bmeApi.from("daily_expenses").delete().eq("id",id);if(error)throw new Error(error.message);setExpenses(prev=>prev.filter(e=>e.id!==id));};
   return {records,setRecords,expenses,setExpenses,selectedDate,setSelectedDate,totalIncome,totalExpense,netBalance,filteredRecords,filteredExpenses,dailyData,categoryData,updateRecord,deleteRecord,updateExpense,deleteExpense,addRecord,addExpense,loading,refresh};
 };
