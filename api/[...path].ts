@@ -119,7 +119,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if(!entries.length) return json(res,400,{error:"No valid update fields supplied"});
         const sets=entries.map(([k],i)=>`"${k}" = $${params.length+i+1}`).join(",");
         const all=[...params,...entries.map(([,v])=>v)];
-        const rows=await db.query(`UPDATE "${table}" SET ${sets}, updated_at=now()${where} RETURNING *`,all);
+        const timestampUpdate=["properties","customer_requests"].includes(table)?", updated_at=now()":"";
+        const rows=await db.query(`UPDATE "${table}" SET ${sets}${timestampUpdate}${where} RETURNING *`,all);
         return json(res,200,{data:rows});
       }
       return json(res,400,{error:"Unsupported data action"});
