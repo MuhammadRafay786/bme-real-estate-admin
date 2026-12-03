@@ -16,9 +16,7 @@ import AddExpenseDialog, { AddExpenseFormData } from "@/components/finance/AddEx
 const Finance = () => {
   const {
     records,
-    setRecords,
     expenses,
-    setExpenses,
     selectedDate,
     setSelectedDate,
     totalIncome,
@@ -30,6 +28,8 @@ const Finance = () => {
     deleteRecord,
     updateExpense,
     deleteExpense,
+    addRecord,
+    addExpense,
   } = useFinanceData();
 
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
@@ -54,7 +54,7 @@ const Finance = () => {
     setNewIncome(prev => ({ ...prev, date: selectedDate }));
   }, [selectedDate]);
 
-  const handleAddExpense = () => {
+  const handleAddExpense = async () => {
     if (!newExpense.amount || !newExpense.description) {
       toast.error("Please fill out all required fields");
       return;
@@ -69,9 +69,8 @@ const Finance = () => {
       paymentMethod: "CASH",
     };
     
-    setExpenses([...expenses, expenseToAdd]);
-    setIsAddExpenseOpen(false);
-    toast.success("Expense added successfully");
+    try { await addExpense(expenseToAdd); setIsAddExpenseOpen(false); toast.success("Expense added successfully"); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Could not save expense"); return; }
     
     setNewExpense({
       date: selectedDate,
@@ -81,7 +80,7 @@ const Finance = () => {
     });
   };
 
-  const handleAddIncome = () => {
+  const handleAddIncome = async () => {
     if (!newIncome.amount || !newIncome.description) {
       toast.error("Please fill out all required fields");
       return;
@@ -96,9 +95,8 @@ const Finance = () => {
       category: newIncome.category as "ADVANCE" | "COMMISSION" | "MARKETING" | "OTHER" | "OFFICE" | "TRANSPORT",
     };
     
-    setRecords([...records, incomeToAdd]);
-    setIsAddIncomeOpen(false);
-    toast.success("Income added successfully");
+    try { await addRecord(incomeToAdd); setIsAddIncomeOpen(false); toast.success("Income added successfully"); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Could not save income"); return; }
     
     setNewIncome({
       date: selectedDate,
